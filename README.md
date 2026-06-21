@@ -153,32 +153,32 @@ The platform features three distinct portals:
 ## 🏗️ Architecture
 
 ```
+┌────────────────────────────────────────────────────────────┐
+│                        Client (Browser)                    │
+│                                                            │
+│  ┌──────────┐  ┌──────────────┐  ┌──────────────────────┐  │
+│  │ Public   │  │ Student      │  │ Admin / Employee     │  │
+│  │ Website  │  │ Dashboard    │  │ Portal               │  │
+│  └─────┬────┘  └──────┬───────┘  └──────────┬───────────┘  │
+└────────┼──────────────┼─────────────────────┼──────────────┘
+         │              │                     │
+         ▼              ▼                     ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                        Client (Browser)                      │
-│                                                              │
-│  ┌──────────┐  ┌──────────────┐  ┌────────────────────────┐ │
-│  │ Public    │  │ Student      │  │ Admin / Employee       │ │
-│  │ Website   │  │ Dashboard    │  │ Portal                 │ │
-│  └─────┬────┘  └──────┬───────┘  └───────────┬────────────┘ │
-└────────┼───────────────┼─────────────────────┼──────────────┘
-         │               │                     │
-         ▼               ▼                     ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Next.js App Router (API Routes)             │
-│                                                              │
-│  /api/submit      /api/student/*     /api/admin/*            │
-│  /api/auth/*      /api/employee/*    /api/logout             │
-│                                                              │
-│  ┌────────────────────────────────────────────────────────┐  │
-│  │              Middleware (Auth Guard)                    │  │
-│  │  • Firebase token verification for admin routes        │  │
-│  │  • Session cookie checks for employee/student routes   │  │
-│  └────────────────────────────────────────────────────────┘  │
-└──────┬──────────────────────────┬────────────────────────────┘
+│                  Next.js App Router (API Routes)            │
+│                                                             │
+│  /api/submit      /api/student/*     /api/admin/*           │
+│  /api/auth/*      /api/employee/*    /api/logout            │
+│                                                             │
+│  ┌────────────────────────────────────────────────────────┐ │
+│  │              Middleware (Auth Guard)                   │ │
+│  │  • Firebase token verification for admin routes        │ │
+│  │  • Session cookie checks for employee/student routes   │ │
+│  └────────────────────────────────────────────────────────┘ │
+└──────┬──────────────────────────┬───────────────────────────┘
        │                          │
        ▼                          ▼
 ┌──────────────┐         ┌──────────────────┐
-│  Firebase    │         │    InsForge       │
+│  Firebase    │         │    InsForge      │
 │  Auth        │         │  (BaaS)          │
 │              │         │                  │
 │ • Sign-in    │         │ • PostgreSQL DB  │
@@ -337,7 +337,7 @@ Create a `.env.local` file using `.env.example` as a template:
 ## 👥 Role-Based Access
 
 | Role | Auth Method | Routes | Capabilities |
-|------|-------------|--------|-------------|
+|------|-------------|--------|--------------|
 | **Public** | None | `/`, `/why-us`, `/start-project` | Browse site, submit projects |
 | **Student** | Email + Order ID | `/student/*` | View dashboard, track progress, download docs |
 | **Employee** | Email + Password (DB) | `/employee/*` | Manage project documents |
@@ -384,18 +384,6 @@ Create a `.env.local` file using `.env.example` as a template:
 
 ---
 
-## 🚢 Deployment
-
-The application is designed for deployment on **Vercel**:
-
-1. Push your code to GitHub
-2. Connect the repository to [Vercel](https://vercel.com)
-3. Add all environment variables from `.env.example` in the Vercel dashboard
-4. Deploy
-
-> **Note:** Ensure your InsForge backend and Firebase project are properly configured before deploying.
-
----
 
 ## 📄 License
 
