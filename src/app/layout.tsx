@@ -18,6 +18,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Project Immortal",
   description: "Engineering Ideas Into Real Software.",
+  verification: {
+    google: "oWySz4N_EjiGkuDDDqcxlS0fEDQfrmK1Mpv2lViyUGA",
+  },
 };
 
 export default function RootLayout({
