@@ -8,7 +8,6 @@ import Services from "@/components/sections/Services";
 import { motion } from "framer-motion";
 import { WebGLShader } from "@/components/ui/web-gl-shader";
 
-import Testimonials from "@/components/sections/Testimonials";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import Link from "next/link";
 
@@ -34,11 +33,7 @@ export default function Home() {
         <Services />
       </div>
 
-      {/* 5. TESTIMONIALS */}
-      {/* Hidden on mobile */}
-      <div className="hidden md:block">
-        <Testimonials />
-      </div>
+
 
       {/* 8. CONTACT SECTION */}
       <section id="contact" className="relative w-full py-32 px-6 md:px-12 lg:px-16 bg-black font-[family-name:var(--font-heading)] border-t border-white/5">

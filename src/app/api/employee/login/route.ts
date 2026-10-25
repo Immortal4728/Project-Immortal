@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
     const startTime = Date.now();
@@ -21,13 +22,12 @@ export async function POST(req: Request) {
         // ─── Auth query: fetch ONLY the columns needed for authentication ───
         const dbStart = Date.now();
         const result = await query(
-            `SELECT id, name, email, role
+            `SELECT id, name, email, password, role
              FROM employees
              WHERE email = $1
-               AND password = $2
                AND active = true
              LIMIT 1`,
-            [normalizedEmail, password]
+            [normalizedEmail]
         );
         const dbTime = Date.now() - dbStart;
 
@@ -40,6 +40,20 @@ export async function POST(req: Request) {
         }
 
         const employee = result.rows[0];
+        let isMatch = false;
+        if (employee.password && (employee.password.startsWith("$2a$") || employee.password.startsWith("$2b$"))) {
+            isMatch = await bcrypt.compare(password, employee.password);
+        } else {
+            isMatch = employee.password === password;
+        }
+
+        if (!isMatch) {
+            console.log(`[Employee Login] Password mismatch for ${normalizedEmail}`);
+            return NextResponse.json(
+                { success: false, error: "Invalid credentials" },
+                { status: 401 }
+            );
+        }
 
         // ─── Create session cookie ───
         const sessionPayload = JSON.stringify({
