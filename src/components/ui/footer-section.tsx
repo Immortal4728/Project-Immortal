@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { ComponentProps, ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import Image from 'next/image';
 import {
@@ -87,8 +88,11 @@ const footerLinks: FooterSection[] = [
 ];
 
 export function Footer() {
+    const pathname = usePathname();
+    const isAboutPage = pathname === '/about';
+
     return (
-        <footer className="relative w-full flex flex-col items-center justify-center border-t border-white/10 bg-black px-6 py-12 lg:py-16 text-white">
+        <footer className={`relative w-full flex flex-col items-center justify-center border-t border-white/10 px-6 py-12 lg:py-16 text-white ${isAboutPage ? 'bg-[#0a0a0f]/95 backdrop-blur-md' : 'bg-black'}`}>
 
             <div className="grid w-full max-w-6xl mx-auto gap-8 xl:grid-cols-3 xl:gap-8">
 

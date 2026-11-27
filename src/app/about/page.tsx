@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Github, Linkedin, ExternalLink, ArrowRight, Sparkles } from "lucide-react";
+import { WebGLShader } from "@/components/ui/web-gl-shader";
 
 export default function AboutPage() {
     return (
-        <div className="bg-black text-white min-h-screen pt-28 pb-16 px-4 md:px-8 font-sans relative overflow-hidden flex flex-col justify-center selection:bg-red-500 selection:text-white">
+        <div className="bg-transparent text-white min-h-screen pt-28 pb-16 px-4 md:px-8 font-sans relative overflow-hidden flex flex-col justify-center selection:bg-red-500 selection:text-white">
+            <WebGLShader />
 
             {/* Ambient Dark Mode Background Glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-purple-900/25 via-red-900/15 to-transparent blur-[140px] pointer-events-none" />
@@ -23,7 +25,7 @@ export default function AboutPage() {
                 }}
             />
 
-            <div className="max-w-6xl mx-auto w-full relative z-10">
+            <div className="max-w-6xl mx-auto w-full relative z-10 lg:scale-90">
 
                 {/* ════════════════ TOP STICKERS & BANNER ════════════════ */}
                 <div className="flex items-center justify-between mb-2">
@@ -69,7 +71,7 @@ export default function AboutPage() {
                         {/* Retro Action Buttons */}
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Link
-                                href="/start-project"
+                                href="/projects"
                                 className="flex-1 bg-red-600 hover:bg-red-700 text-white font-black text-sm uppercase px-5 py-3 border-2 border-zinc-700 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.15)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.15)] transition-all text-center flex items-center justify-center gap-2"
                             >
                                 SEE PROJECTS <ArrowRight className="w-4 h-4" />
