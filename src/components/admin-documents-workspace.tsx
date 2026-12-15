@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { supabase } from "@/lib/supabase";
 import {
     FileText,
     AlertCircle,
@@ -33,7 +34,7 @@ const DOC_TYPE_LABELS = DOC_SLOTS.reduce((acc, slot) => {
     return acc;
 }, {} as Record<string, string>);
 
-const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt"];
+const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt", ".zip"];
 
 function isAllowedFile(fileName: string): boolean {
     return ALLOWED_EXTENSIONS.some((ext) => fileName.toLowerCase().endsWith(ext));
@@ -95,7 +96,7 @@ export default function AdminDocumentsWorkspace({
 
     const handleUploadFile = async (file: File, docType: string) => {
         if (!isAllowedFile(file.name)) {
-            setGlobalError("File type not allowed. Please upload pdf, docx, ppt, pptx, or txt files.");
+            setGlobalError("File type not allowed. Please upload pdf, docx, ppt, pptx, txt, or zip files.");
             return;
         }
         if (file.size > 20 * 1024 * 1024) {
@@ -108,20 +109,44 @@ export default function AdminDocumentsWorkspace({
         setUploadingSlots((prev) => ({ ...prev, [docType]: true }));
 
         try {
-            const formData = new FormData();
-            formData.append("file", file);
-            formData.append("projectId", projectId);
-            formData.append("documentType", docType);
-            formData.append("uploadedBy", "admin");
-
-            const res = await fetch("/api/files", {
+            const signRes = await fetch("/api/files/sign", {
                 method: "POST",
-                body: formData,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    projectId,
+                    documentType: docType,
+                    fileName: file.name,
+                    fileSize: file.size,
+                }),
             });
-            const data = await res.json();
+            const signJson = await signRes.json();
+            if (!signRes.ok || !signJson.success) {
+                throw new Error(signJson.error || "Failed to prepare upload");
+            }
 
-            if (!res.ok || !data.success) {
-                throw new Error(data.error || "Upload failed");
+            const { path, token, publicUrl } = signJson.data;
+            const { error: uploadError } = await supabase.storage
+                .from("project_files")
+                .uploadToSignedUrl(path, token, file);
+
+            if (uploadError) {
+                throw new Error(`Upload failed: ${uploadError.message}`);
+            }
+
+            const saveRes = await fetch("/api/files", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    projectId,
+                    documentType: docType,
+                    fileName: file.name,
+                    fileUrl: publicUrl,
+                    uploadedBy: "admin",
+                }),
+            });
+            const saveJson = await saveRes.json();
+            if (!saveRes.ok || !saveJson.success) {
+                throw new Error(saveJson.error || "Failed to save file metadata");
             }
 
             setGlobalSuccess(`${DOC_TYPE_LABELS[docType]} uploaded successfully!`);

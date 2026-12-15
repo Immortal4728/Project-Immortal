@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { query } from "@/lib/db";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt"];
+const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt", ".zip"];
 const VALID_DOC_TYPES = ["record", "ppt", "viva", "notes"];
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: "File type not allowed. Please upload pdf, docx, ppt, pptx, or txt files.",
+                    error: "File type not allowed. Please upload pdf, docx, ppt, pptx, txt, or zip files.",
                 },
                 { status: 400 }
             );
@@ -174,6 +174,70 @@ export async function POST(req: Request) {
         );
     } catch (err: any) {
         console.error("Upload project file error:", err);
+        return NextResponse.json(
+            { success: false, error: err.message || "Internal server error" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function PUT(req: Request) {
+    try {
+        const body = await req.json();
+        const { projectId, documentType, fileName, fileUrl, uploadedBy: uploadedByParam } = body;
+
+        if (!projectId || !documentType || !fileName || !fileUrl) {
+            return NextResponse.json(
+                { success: false, error: "Missing file details" },
+                { status: 400 }
+            );
+        }
+
+        if (!VALID_DOC_TYPES.includes(documentType)) {
+            return NextResponse.json(
+                { success: false, error: "Invalid document type" },
+                { status: 400 }
+            );
+        }
+
+        const uploadedBy = await getUploaderIdentity(uploadedByParam);
+
+        const existingRes = await query(
+            `SELECT id FROM project_files
+             WHERE project_id = $1 AND document_type = $2
+             LIMIT 1`,
+            [projectId, documentType]
+        );
+
+        if (existingRes.rowCount > 0) {
+            await query(
+                `UPDATE project_files
+                 SET file_name = $1, file_url = $2, uploaded_by = $3, uploaded_at = NOW()
+                 WHERE project_id = $4 AND document_type = $5`,
+                [fileName, fileUrl, uploadedBy, projectId, documentType]
+            );
+        } else {
+            await query(
+                `INSERT INTO project_files (project_id, document_type, file_name, file_url, uploaded_by, uploaded_at)
+                 VALUES ($1, $2, $3, $4, $5, NOW())`,
+                [projectId, documentType, fileName, fileUrl, uploadedBy]
+            );
+        }
+
+        return NextResponse.json(
+            {
+                success: true,
+                data: {
+                    project_id: projectId,
+                    document_type: documentType,
+                    file_name: fileName,
+                    file_url: fileUrl,
+                },
+            },
+            { status: 200 }
+        );
+    } catch (err: any) {
+        console.error("Save project file metadata error:", err);
         return NextResponse.json(
             { success: false, error: err.message || "Internal server error" },
             { status: 500 }
