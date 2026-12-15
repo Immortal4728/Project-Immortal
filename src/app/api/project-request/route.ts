@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { insforge } from "@/lib/insforge";
+import { query } from "@/lib/db";
 import { ProjectRequest } from "@/lib/types";
 
 // In-memory rate limiting map
@@ -76,27 +76,19 @@ export async function POST(req: Request) {
             );
         }
 
-        const projectRequest: ProjectRequest = {
-            name: name!,
-            email: email!,
-            phone: phone!,
-            project_title: project_title!,
-            domain: domain!,
-            description: description!,
-            status: "pending",
-        };
-
-        const { data, error } = await insforge.database
-            .from("project_requests")
-            .insert([projectRequest]);
-
-        if (error) {
-            console.error("InsForge insert error:", error);
-            return NextResponse.json(
-                { success: false, error: "Failed to save submission to database" },
-                { status: 500 }
-            );
-        }
+        await query(
+            `INSERT INTO project_requests (name, email, phone, project_title, domain, description, status)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [
+                name!.trim(),
+                email!.trim().toLowerCase(),
+                phone!.trim(),
+                project_title!.trim(),
+                domain!,
+                description!.trim(),
+                "pending",
+            ]
+        );
 
         return NextResponse.json(
             { success: true, message: "Project request submitted" },

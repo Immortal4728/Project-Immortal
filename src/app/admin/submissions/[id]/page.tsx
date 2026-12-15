@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { insforge } from "@/lib/insforge";
+import { supabase } from "@/lib/supabase";
 import {
     ArrowLeft,
     User,
@@ -143,7 +143,7 @@ export default function SubmissionDetailPage() {
         const fetchSubmission = async () => {
             try {
                 setLoading(true);
-                const { data, error: fetchError } = await insforge.database
+                const { data, error: fetchError } = await supabase
                     .from("project_requests")
                     .select("*")
                     .eq("id", submissionId);

@@ -246,7 +246,7 @@ export default function AnalyticsPage() {
                             {data.health.databaseStatus === 'Online' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                         </div>
                         <div>
-                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1">InsForge DB</p>
+                            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1">Supabase DB</p>
                             <p className="text-sm font-semibold text-white">{data.health.databaseStatus}</p>
                         </div>
                     </div>

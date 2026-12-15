@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { insforge } from "@/lib/insforge";
 
 /* ─── In-memory cache (15s TTL) ─── */
 let cachedData: any = null;

@@ -31,7 +31,7 @@ import {
   FileText,
   Layers,
 } from "lucide-react";
-import { insforge } from "@/lib/insforge";
+import { supabase } from "@/lib/supabase";
 import AdminDocumentsWorkspace from "@/components/admin-documents-workspace";
 
 /* ─── Types ─── */
@@ -251,8 +251,8 @@ export default function AdminProfilePage() {
     setProgressModalOpen(true);
 
     try {
-      // Fetch exact progress_stage from InsForge
-      const { data, error } = await insforge.database
+      // Fetch exact progress_stage from Supabase
+      const { data } = await supabase
         .from("project_requests")
         .select("progress_stage")
         .eq("id", c.id)
@@ -273,14 +273,14 @@ export default function AdminProfilePage() {
 
       console.log("Updating project:", activeCustomerId, progressStatus);
 
-      // Update InsForge directly
-      const { data, error } = await insforge.database
+      // Update Supabase directly
+      const { error } = await supabase
         .from("project_requests")
         .update({ progress_stage: progressStatus.toLowerCase() })
         .eq("id", activeCustomerId);
 
       if (error) {
-        console.error("InsForge update error:", error);
+        console.error("Supabase update error:", error);
       }
 
       if (!error) {
@@ -294,7 +294,7 @@ export default function AdminProfilePage() {
         showToast("Failed to save progress: " + error.message, "error");
       }
     } catch (err: any) {
-      console.error("InsForge update error:", err);
+      console.error("Supabase update error:", err);
       showToast("Error updating progress", "error");
     } finally {
       setSavingProgress(false);

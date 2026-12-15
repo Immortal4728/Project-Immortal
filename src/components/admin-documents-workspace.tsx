@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { insforge } from "@/lib/insforge";
 import {
     FileText,
     AlertCircle,
@@ -59,17 +58,14 @@ export default function AdminDocumentsWorkspace({
 
     const fetchFiles = useCallback(async () => {
         try {
-            const { data: documents, error } = await insforge.database
-                .from("project_files")
-                .select("*")
-                .eq("project_id", projectId)
-                .order("uploaded_at", { ascending: false });
+            const res = await fetch(`/api/files?projectId=${encodeURIComponent(projectId)}`);
+            const data = await res.json();
 
-            if (error) {
-                console.error("Fetch docs error:", error);
+            if (!res.ok || !data.success) {
+                console.error("Fetch docs error:", data.error);
                 setFiles([]);
             } else {
-                setFiles(documents || []);
+                setFiles(data.data || []);
             }
         } catch (e) {
             console.error("Fetch error:", e);
@@ -112,47 +108,20 @@ export default function AdminDocumentsWorkspace({
         setUploadingSlots((prev) => ({ ...prev, [docType]: true }));
 
         try {
-            const existingFile = files.find((f) => f.document_type === docType);
-            if (existingFile) {
-                const oldPath = `${projectId}/${docType}/${existingFile.file_name}`;
-                await insforge.storage.from("project_files").remove(oldPath);
-            }
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("projectId", projectId);
+            formData.append("documentType", docType);
+            formData.append("uploadedBy", "admin");
 
-            const filePath = `${projectId}/${docType}/${file.name}`;
-            const { data: storageData, error: storageError } = await insforge.storage
-                .from("project_files")
-                .upload(filePath, file);
+            const res = await fetch("/api/files", {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
 
-            if (storageError) {
-                throw new Error(`Upload failed: ${storageError.message || JSON.stringify(storageError)}`);
-            }
-
-            const fileUrl = storageData?.url || "";
-
-            if (existingFile) {
-                const { error: dbError } = await insforge.database
-                    .from("project_files")
-                    .update({
-                        file_name: file.name,
-                        file_url: fileUrl,
-                        uploaded_at: new Date().toISOString(),
-                    })
-                    .eq("project_id", projectId)
-                    .eq("document_type", docType);
-
-                if (dbError) throw new Error("Database update failed: " + dbError.message);
-            } else {
-                const { error: dbError } = await insforge.database
-                    .from("project_files")
-                    .insert({
-                        project_id: projectId,
-                        document_type: docType,
-                        file_name: file.name,
-                        file_url: fileUrl,
-                        uploaded_at: new Date().toISOString(),
-                    });
-
-                if (dbError) throw new Error("Database insert failed: " + dbError.message);
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "Upload failed");
             }
 
             setGlobalSuccess(`${DOC_TYPE_LABELS[docType]} uploaded successfully!`);
@@ -175,16 +144,19 @@ export default function AdminDocumentsWorkspace({
         setGlobalSuccess(null);
 
         try {
-            const filePath = `${file.project_id}/${file.document_type}/${file.file_name}`;
-            await insforge.storage.from("project_files").remove(filePath);
+            const params = new URLSearchParams({
+                projectId: file.project_id,
+                documentType: file.document_type,
+                fileName: file.file_name,
+            });
+            const res = await fetch(`/api/files?${params.toString()}`, {
+                method: "DELETE",
+            });
+            const data = await res.json();
 
-            const { error: dbErr } = await insforge.database
-                .from("project_files")
-                .delete()
-                .eq("project_id", file.project_id)
-                .eq("document_type", file.document_type);
-
-            if (dbErr) throw new Error("Delete failed: " + dbErr.message);
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "Delete failed");
+            }
 
             setFiles((prev) =>
                 prev.filter((f) => !(f.project_id === file.project_id && f.document_type === file.document_type))

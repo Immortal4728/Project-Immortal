@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { insforge } from "@/lib/insforge";
 import {
     ArrowLeft,
     FolderKanban,
@@ -109,24 +108,8 @@ export function WorkspaceContent({ id }: { id: string }) {
 
             if (data.success) {
                 const proj = data.data;
-                // Load documents from InsForge
-                try {
-                    const { data: documents, error: docError } = await insforge.database
-                        .from("project_files")
-                        .select("*")
-                        .eq("project_id", id)
-                        .order("uploaded_at", { ascending: false });
-
-                    if (docError) {
-                        console.error("InsForge document fetch error:", docError);
-                        proj.files = [];
-                    } else {
-                        proj.files = documents || [];
-                    }
-                } catch (e) {
-                    console.error("InsForge fetch error", e);
-                    proj.files = [];
-                }
+                // /api/employee/project/[id] already returns proj.files from PostgreSQL
+                proj.files = proj.files || [];
                 setProject(proj);
             } else if (res.status === 401) {
                 router.push("/employee/login");
@@ -176,81 +159,21 @@ export function WorkspaceContent({ id }: { id: string }) {
         setUploadingSlots((prev) => ({ ...prev, [docType]: true }));
 
         try {
-            console.log("=== Starting Upload Process ===");
-            console.log(`Document Type: ${docType}`);
-            console.log("Uploading file:", file.name);
-            console.log("Type:", file?.type);
-            console.log("Size:", file?.size);
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("projectId", String(id));
+            formData.append("documentType", docType);
 
-            // Check if there's an existing file for this slot and remove it from storage first
-            const existingFile = project?.files.find(f => f.document_type === docType);
-            if (existingFile) {
-                const oldFilePath = `${id}/${docType}/${existingFile.file_name}`;
-                console.log(`Attempting to remove old file from storage: ${oldFilePath}`);
-                const { error: removeError } = await insforge.storage.from("project_files").remove(oldFilePath);
-                if (removeError) {
-                    console.warn("Issue removing old file (it may not exist anymore):", removeError);
-                } else {
-                    console.log("Successfully removed old file from storage.");
-                }
+            const res = await fetch("/api/files", {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "Failed to upload file.");
             }
 
-            const filePath = `${id}/${docType}/${file.name}`;
-
-            console.log(`Uploading to InsForge Storage: Bucket=project_files, Path=${filePath}`);
-            const { data: storageData, error: storageError } = await insforge.storage
-                .from("project_files")
-                .upload(filePath, file);
-
-            if (storageError) {
-                console.error("InsForge Storage Upload Error Details:", storageError);
-                throw new Error(`Failed to upload to storage: ${storageError.message || JSON.stringify(storageError)}`);
-            }
-
-            console.log("Storage upload successful. Data:", storageData);
-
-            // InsForge returns the URL directly in the upload response
-            const fileUrl = storageData?.url || "";
-            console.log("File URL:", fileUrl);
-
-            // Save metadata to database
-            console.log("Saving metadata to database...");
-
-            if (existingFile) {
-                // Update existing record
-                const { error: dbError } = await insforge.database
-                    .from("project_files")
-                    .update({
-                        file_name: file.name,
-                        file_url: fileUrl,
-                        uploaded_at: new Date().toISOString()
-                    })
-                    .eq("project_id", id)
-                    .eq("document_type", docType);
-
-                if (dbError) {
-                    console.error("Database update error:", dbError);
-                    throw new Error("Failed to save to database: " + dbError.message);
-                }
-            } else {
-                // Insert new record
-                const { error: dbError } = await insforge.database
-                    .from("project_files")
-                    .insert({
-                        project_id: id,
-                        document_type: docType,
-                        file_name: file.name,
-                        file_url: fileUrl,
-                        uploaded_at: new Date().toISOString()
-                    });
-
-                if (dbError) {
-                    console.error("Database insert error:", dbError);
-                    throw new Error("Failed to save to database: " + dbError.message);
-                }
-            }
-
-            console.log("=== Upload Process Completed Successfully ===");
             setGlobalSuccess(`${DOC_TYPE_LABELS[docType]} uploaded successfully!`);
             await fetchProject();
         } catch (err: any) {
@@ -274,23 +197,18 @@ export function WorkspaceContent({ id }: { id: string }) {
         setGlobalSuccess(null);
 
         try {
-            // Delete from storage
-            const filePath = `${file.project_id}/${file.document_type}/${file.file_name}`;
-            const { error: storageErr } = await insforge.storage.from("project_files").remove(filePath);
-            if (storageErr) {
-                console.warn("Storage delete issue (may already be gone):", storageErr);
-            }
+            const params = new URLSearchParams({
+                projectId: file.project_id,
+                documentType: file.document_type,
+                fileName: file.file_name,
+            });
+            const res = await fetch(`/api/files?${params.toString()}`, {
+                method: "DELETE",
+            });
+            const data = await res.json();
 
-            // Delete from database
-            const { error: dbErr } = await insforge.database
-                .from("project_files")
-                .delete()
-                .eq("project_id", file.project_id)
-                .eq("document_type", file.document_type);
-
-            if (dbErr) {
-                console.error("Database delete error:", dbErr);
-                throw new Error("Failed to delete from database: " + dbErr.message);
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "Failed to delete file.");
             }
 
             // Remove from local state immediately to reflect UI update

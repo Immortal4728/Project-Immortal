@@ -1,5 +1,4 @@
-const INSFORGE_URL = process.env.NEXT_PUBLIC_INSFORGE_URL!;
-const INSFORGE_KEY = process.env.INSFORGE_API_KEY || process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!;
+import { Pool } from "pg";
 
 interface QueryResult {
     rows: any[];
@@ -7,25 +6,35 @@ interface QueryResult {
     fields?: any[];
 }
 
+const globalForPg = globalThis as unknown as { pgPool?: Pool };
+
+function getPool(): Pool {
+    if (!globalForPg.pgPool) {
+        const connectionString = process.env.DATABASE_URL;
+        if (!connectionString) {
+            throw new Error(
+                "Missing DATABASE_URL environment variable for PostgreSQL connection."
+            );
+        }
+
+        globalForPg.pgPool = new Pool({
+            connectionString,
+            ssl: { rejectUnauthorized: false },
+            max: 10,
+        });
+    }
+    return globalForPg.pgPool;
+}
+
 /**
- * Execute a parameterized SQL query against the InsForge PostgreSQL database.
- * Uses the InsForge raw SQL REST API endpoint.
+ * Execute a parameterized SQL query against the Supabase PostgreSQL database.
  */
 export async function query(sql: string, params: any[] = []): Promise<QueryResult> {
-    const response = await fetch(`${INSFORGE_URL}/api/database/advance/rawsql`, {
-        method: "POST",
-        headers: {
-            "Authorization": `Bearer ${INSFORGE_KEY}`,
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ query: sql, params }),
-    });
-
-    if (!response.ok) {
-        const errorBody = await response.text();
-        throw new Error(`Database query failed (${response.status}): ${errorBody}`);
-    }
-
-    const result: QueryResult = await response.json();
-    return result;
+    const pool = getPool();
+    const result = await pool.query(sql, params);
+    return {
+        rows: result.rows,
+        rowCount: result.rowCount ?? result.rows.length,
+        fields: result.fields,
+    };
 }
