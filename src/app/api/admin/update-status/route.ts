@@ -103,6 +103,7 @@ export async function POST(req: Request) {
                  SET status = 'approved',
                      student_password = $1,
                      student_account_created = true,
+                     password_changed = false,
                      order_id = $2
                  WHERE id = $3`,
                 [studentPassword, orderId, id]

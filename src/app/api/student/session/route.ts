@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { query } from "@/lib/db";
+import { getStudentSessionCache, setStudentSessionCache } from "@/lib/student-cache";
 
-/* ─── In-memory cache for session data (10s TTL) ─── */
-const sessionCache = new Map<string, { data: any; timestamp: number }>();
 const SESSION_CACHE_TTL = 10_000; // 10 seconds
 
 export async function GET() {
@@ -40,10 +39,9 @@ export async function GET() {
 
         // ─── Check cache ───
         const cacheKey = `${session.email}:${session.orderId}`;
-        const cached = sessionCache.get(cacheKey);
-        if (cached && Date.now() - cached.timestamp < SESSION_CACHE_TTL) {
-            console.log(`[Student Session] Cache hit for ${cacheKey} (age: ${Date.now() - cached.timestamp}ms)`);
-            return NextResponse.json(cached.data);
+        const cached = getStudentSessionCache(cacheKey, SESSION_CACHE_TTL);
+        if (cached) {
+            return NextResponse.json(cached);
         }
 
         // ─── Fetch project + files in PARALLEL (not sequential) ───
@@ -57,7 +55,7 @@ export async function GET() {
                 pr.description, pr.status, pr.payment_status,
                 pr.meeting_link, pr.meeting_date, pr.meeting_time,
                 pr.order_id, pr.created_at, pr.updated_at,
-                pr.student_profile_photo, pr.progress_stage,
+                pr.student_profile_photo, pr.progress_stage, pr.password_changed,
                 COALESCE(
                     json_agg(
                         json_build_object(
@@ -91,7 +89,7 @@ export async function GET() {
         const response = { success: true, data: result.rows };
 
         // ─── Update cache ───
-        sessionCache.set(cacheKey, { data: response, timestamp: Date.now() });
+        setStudentSessionCache(cacheKey, response);
 
         const totalTime = Date.now() - startTime;
         const fileCount = result.rows.reduce((sum: number, r: any) => sum + (Array.isArray(r.files) ? r.files.length : 0), 0);

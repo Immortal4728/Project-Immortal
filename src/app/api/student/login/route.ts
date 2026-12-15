@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
     const startTime = Date.now();
@@ -18,28 +19,39 @@ export async function POST(req: Request) {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // ─── Auth query: fetch ONLY the columns needed for authentication ───
+        // ─── Auth query: fetch student record ───
         const dbStart = Date.now();
         const result = await query(
-            `SELECT id, email, name, order_id, account_active
+            `SELECT id, email, name, order_id, account_active, student_password
              FROM project_requests
              WHERE email = $1
-               AND student_password = $2
                AND student_account_created = true
-             LIMIT 1`,
-            [normalizedEmail, password]
+             ORDER BY created_at DESC`,
+            [normalizedEmail]
         );
         const dbTime = Date.now() - dbStart;
 
-        if (result.rowCount === 0) {
+        let student: any = null;
+        for (const row of result.rows) {
+            const stored = row.student_password || "";
+            const isBcrypt = stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$");
+            const matches = isBcrypt
+                ? await bcrypt.compare(password, stored)
+                : stored === password;
+
+            if (matches) {
+                student = row;
+                break;
+            }
+        }
+
+        if (!student) {
             console.log(`[Student Login] Failed for ${normalizedEmail} dbMs=${dbTime}`);
             return NextResponse.json(
                 { success: false, error: "Invalid credentials" },
                 { status: 401 }
             );
         }
-
-        const student = result.rows[0];
 
         if (student.account_active === false) {
             return NextResponse.json(

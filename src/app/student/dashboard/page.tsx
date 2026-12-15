@@ -38,6 +38,9 @@ import {
     X,
     ZoomIn,
     ZoomOut,
+    KeyRound,
+    Eye,
+    EyeOff,
 } from "lucide-react";
 import { LogoutModal } from "@/components/ui/logout-modal";
 import { StudentDashboardSkeleton } from "@/components/ui/dashboard-skeletons";
@@ -71,6 +74,7 @@ interface Project {
     order_id: string | null;
     student_profile_photo?: string;
     progress_stage?: string;
+    password_changed?: boolean;
     files: ProjectFile[];
 }
 
@@ -354,6 +358,16 @@ export default function StudentDashboardPage() {
     const [error, setError] = useState<string | null>(null);
     const [showLogout, setShowLogout] = useState(false);
 
+    // Password change modal states
+    const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+    const [isFirstLoginPrompt, setIsFirstLoginPrompt] = useState(false);
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [savingPassword, setSavingPassword] = useState(false);
+    const [passwordError, setPasswordError] = useState<string | null>(null);
+    const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+
     // Ref guard to prevent React Strict Mode double-fetch
     const hasFetched = useRef(false);
 
@@ -428,6 +442,10 @@ export default function StudentDashboardPage() {
 
             if (data && data.success) {
                 setProjects(data.data);
+                if (data.data?.[0]?.password_changed === false) {
+                    setIsFirstLoginPrompt(true);
+                    setPasswordModalOpen(true);
+                }
             } else if (res.status === 401) {
                 router.push("/student/login");
                 return;
@@ -445,6 +463,53 @@ export default function StudentDashboardPage() {
     const handleConfirmLogout = async () => {
         await fetch("/api/logout", { method: "POST" });
         window.location.href = "/";
+    };
+
+    const handleChangePassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setPasswordError(null);
+        setPasswordSuccess(null);
+
+        if (newPassword.length < 6) {
+            setPasswordError("Password must be at least 6 characters.");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordError("Passwords do not match.");
+            return;
+        }
+
+        try {
+            setSavingPassword(true);
+            const res = await fetch("/api/student/change-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ newPassword, confirmPassword }),
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.success) {
+                setPasswordError(data.error || "Failed to update password.");
+                return;
+            }
+
+            setProjects((prev) =>
+                prev.map((p) => ({ ...p, password_changed: true }))
+            );
+            setIsFirstLoginPrompt(false);
+            setPasswordSuccess("Password updated! Use it on your next login.");
+            setNewPassword("");
+            setConfirmPassword("");
+            setTimeout(() => {
+                setPasswordModalOpen(false);
+                setPasswordSuccess(null);
+            }, 1200);
+        } catch (err) {
+            console.error("Change password error:", err);
+            setPasswordError("Something went wrong. Please try again.");
+        } finally {
+            setSavingPassword(false);
+        }
     };
 
     const formatDate = (dateStr: string | null | undefined) => {
@@ -555,7 +620,21 @@ export default function StudentDashboardPage() {
                         </div>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-3 shrink-0 self-start md:self-center w-full md:w-auto mt-4 md:mt-0">
+                        <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 self-start md:self-center w-full md:w-auto mt-4 md:mt-0">
+                            <button
+                                onClick={() => {
+                                    setIsFirstLoginPrompt(false);
+                                    setPasswordError(null);
+                                    setPasswordSuccess(null);
+                                    setNewPassword("");
+                                    setConfirmPassword("");
+                                    setPasswordModalOpen(true);
+                                }}
+                                className="flex items-center justify-center gap-2 px-4 py-3 md:py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 text-sm font-medium transition-colors w-full md:w-auto"
+                            >
+                                <KeyRound className="w-4 h-4" />
+                                Change Password
+                            </button>
                             <button
                                 onClick={() => setShowLogout(true)}
                                 className="flex items-center justify-center gap-2 px-4 py-3 md:py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition-colors w-full md:w-auto"
@@ -956,6 +1035,120 @@ export default function StudentDashboardPage() {
                                 )}
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ════════════════════════════════════════════
+                CHANGE / FIRST-LOGIN PASSWORD MODAL
+               ════════════════════════════════════════════ */}
+            {passwordModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 font-[family-name:var(--font-body)]">
+                    <div
+                        className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                        onClick={() => {
+                            if (!savingPassword) setPasswordModalOpen(false);
+                        }}
+                    />
+                    <div className="relative bg-[#111111] border border-white/10 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+                        <div className="flex items-center justify-between px-6 py-5 border-b border-white/5">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                                    <KeyRound className="w-4 h-4" />
+                                </div>
+                                <div>
+                                    <h3 className="text-base font-bold text-white tracking-tight">
+                                        {isFirstLoginPrompt ? "Set Your Personal Password" : "Change Password"}
+                                    </h3>
+                                    <p className="text-xs text-zinc-400 mt-0.5">
+                                        {isFirstLoginPrompt
+                                            ? "Replace your temporary password with one you'll remember."
+                                            : "Update the password used for your student portal login."}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setPasswordModalOpen(false)}
+                                disabled={savingPassword}
+                                className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleChangePassword} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                                    New Password
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type={showNewPassword ? "text" : "password"}
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        placeholder="Minimum 6 characters"
+                                        required
+                                        minLength={6}
+                                        className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#0a0a0a] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowNewPassword((v) => !v)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                                    >
+                                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                                    Confirm Password
+                                </label>
+                                <input
+                                    type={showNewPassword ? "text" : "password"}
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="Re-enter new password"
+                                    required
+                                    minLength={6}
+                                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
+                                />
+                            </div>
+
+                            {passwordError && (
+                                <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+                                    {passwordError}
+                                </p>
+                            )}
+                            {passwordSuccess && (
+                                <p className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
+                                    {passwordSuccess}
+                                </p>
+                            )}
+
+                            <div className="flex items-center justify-end gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setPasswordModalOpen(false)}
+                                    disabled={savingPassword}
+                                    className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors"
+                                >
+                                    {isFirstLoginPrompt ? "Skip for now" : "Cancel"}
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingPassword}
+                                    className="px-5 py-2 rounded-lg text-sm font-medium text-zinc-900 bg-white hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                                >
+                                    {savingPassword ? (
+                                        <><Loader2 className="w-4 h-4 animate-spin" />Saving...</>
+                                    ) : (
+                                        "Save Password"
+                                    )}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}
