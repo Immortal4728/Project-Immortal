@@ -129,7 +129,7 @@ export default function CustomersPage() {
                             Student Directory
                         </span>
                         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
-                            Customer Accounts
+                            Client Management
                         </h1>
                         <p className="text-zinc-400 tracking-wide text-xs sm:text-sm">
                             Manage enrolled students and account status.

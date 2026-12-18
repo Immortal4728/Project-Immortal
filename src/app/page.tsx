@@ -48,7 +48,7 @@ export default function Home() {
             <span className="inline-block px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-indigo-300 border border-indigo-400/25 bg-indigo-400/[0.06] rounded-full mb-5 md:mb-8">
               Get In Touch
             </span>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.02em] leading-[1.08] sm:leading-[1.05] bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.02em] leading-[1.18] sm:leading-[1.15] pb-2 bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent">
               Got a Project Idea? We'll Build It.
             </h2>
             <p className="mt-4 md:mt-8 text-[15px] sm:text-xl md:text-2xl text-zinc-400 max-w-3xl mx-auto leading-relaxed font-[family-name:var(--font-body)]">

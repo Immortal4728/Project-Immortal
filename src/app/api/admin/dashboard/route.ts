@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/database/db";
+import { getOpenSupportRequestsForAdmin } from "@/backend/support/support-requests";
 
 /* ─── In-memory cache (15s TTL) ─── */
 let cachedData: any = null;
@@ -10,10 +11,14 @@ export async function GET() {
     const startTime = Date.now();
 
     try {
-        // ── Serve from cache if fresh ──
+        // ── Serve stats from cache if fresh, but always load live openSupportRequests ──
         if (cachedData && Date.now() - lastFetchTime < CACHE_DURATION) {
-            console.log(`[Dashboard API] Served from cache (age: ${Date.now() - lastFetchTime}ms)`);
-            return NextResponse.json({ success: true, data: cachedData, cached: true });
+            const openSupportRequests = await getOpenSupportRequestsForAdmin().catch(() => []);
+            return NextResponse.json({
+                success: true,
+                data: { ...cachedData, openSupportRequests },
+                cached: true,
+            });
         }
 
         // ── 1. Stats aggregate (single row, fast) ──
@@ -53,12 +58,13 @@ export async function GET() {
             LIMIT 30
         `);
 
-        // ── Execute all 4 queries in parallel ──
-        const [statsResult, recentRes, domainResult, timelineResult] = await Promise.all([
+        // ── Execute all 4 queries + open support requests in parallel ──
+        const [statsResult, recentRes, domainResult, timelineResult, openSupportRequests] = await Promise.all([
             statsQuery,
             recentSubmissionsQuery,
             domainQuery,
-            timelineQuery
+            timelineQuery,
+            getOpenSupportRequestsForAdmin().catch(() => []),
         ]);
         const dbTime = Date.now() - t1;
 
@@ -93,7 +99,10 @@ export async function GET() {
         const totalTime = Date.now() - startTime;
         console.log(`[Dashboard API] recent=${(recentRes.rows || []).length} dbMs=${dbTime} totalMs=${totalTime}`);
 
-        return NextResponse.json({ success: true, data });
+        return NextResponse.json({
+            success: true,
+            data: { ...data, openSupportRequests },
+        });
     } catch (error: any) {
         console.error("[Dashboard API] Error:", error);
         return NextResponse.json(

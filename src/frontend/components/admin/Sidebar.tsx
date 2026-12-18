@@ -25,16 +25,16 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   const navItems = [
-    { name: "Admin Profile", href: "/admin/profile", icon: Home },
+    { name: "Admin Hub", href: "/admin/profile", icon: Home },
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     {
       name: "Project Submissions",
       href: "/admin/submissions",
       icon: FolderKanban,
     },
-    { name: "Team Users", href: "/admin/users", icon: Users },
-    { name: "Customers", href: "/admin/customers", icon: UserCircle },
-    { name: "Analytics", href: "/admin/analytics", icon: LineChart },
+    { name: "Employee Management", href: "/admin/users", icon: Users },
+    { name: "Client Management", href: "/admin/customers", icon: UserCircle },
+    { name: "Public Studio", href: "/admin/analytics", icon: LineChart },
   ];
 
   const sidebarContent = (
@@ -128,7 +128,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           href="/"
           className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-mono text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04] transition-colors"
         >
-          <span>Public Studio</span>
+          <span>Live Website</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
         <SignOutButton />

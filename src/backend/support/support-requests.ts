@@ -9,7 +9,14 @@ export async function ensureProjectWorkspaceSchema(): Promise<void> {
         ALTER TABLE project_requests
         ADD COLUMN IF NOT EXISTS tech_stack TEXT NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS setup_instructions TEXT NOT NULL DEFAULT '',
-        ADD COLUMN IF NOT EXISTS demo_url TEXT NOT NULL DEFAULT ''
+        ADD COLUMN IF NOT EXISTS demo_url TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS github_username TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS github_repo_url TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS github_handover_status TEXT NOT NULL DEFAULT 'pending',
+        ADD COLUMN IF NOT EXISTS total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS receipt_number TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ
     `);
     await query(`
         CREATE TABLE IF NOT EXISTS student_support_requests (
@@ -80,6 +87,28 @@ export async function getSupportRequestsForProject(projectId: string): Promise<S
          ORDER BY created_at DESC
          LIMIT 25`,
         [projectId]
+    );
+    return res.rows;
+}
+
+export interface OpenSupportDashboardItem extends StudentSupportItem {
+    student_name: string;
+    project_title: string;
+    student_phone: string;
+}
+
+export async function getOpenSupportRequestsForAdmin(): Promise<OpenSupportDashboardItem[]> {
+    await ensureProjectWorkspaceSchema();
+    const res = await query(
+        `SELECT s.id, s.project_id, s.email, s.order_id, s.topic, s.message, s.status, s.admin_reply, s.created_at, s.resolved_at,
+                COALESCE(pr.name, s.email) AS student_name,
+                COALESCE(pr.project_title, 'Student Project') AS project_title,
+                COALESCE(pr.phone, '') AS student_phone
+         FROM student_support_requests s
+         LEFT JOIN project_requests pr ON pr.id::text = s.project_id
+         WHERE s.status = 'pending'
+         ORDER BY s.created_at DESC
+         LIMIT 25`
     );
     return res.rows;
 }

@@ -4,11 +4,13 @@ import {
     getSubmissionsPage1Cache,
     setSubmissionsPage1Cache,
 } from "@/backend/cache/submissions-cache";
+import { ensureProjectWorkspaceSchema } from "@/backend/support/support-requests";
 
 const MAX_LIMIT = 50;
 
 export async function GET(request: NextRequest) {
     try {
+        await ensureProjectWorkspaceSchema();
         const searchParams = request.nextUrl.searchParams;
         const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
         const limit = Math.min(MAX_LIMIT, Math.max(1, parseInt(searchParams.get("limit") || "20", 10)));
@@ -24,9 +26,20 @@ export async function GET(request: NextRequest) {
 
         const offset = (page - 1) * limit;
         const { rows } = await query(
-            `SELECT id, name, email, phone, domain, project_title, status, payment_status, created_at
-             FROM project_requests
-             ORDER BY created_at DESC, id DESC
+            `SELECT pr.id, pr.name, pr.email, pr.phone, pr.domain, pr.project_title,
+                    pr.status, pr.payment_status,
+                    COALESCE(pr.total_amount, 0)::float8 AS total_amount,
+                    COALESCE(pr.paid_amount, 0)::float8 AS paid_amount,
+                    pr.created_at,
+                    COALESCE(sup.open_count, 0)::int AS open_support_count
+             FROM project_requests pr
+             LEFT JOIN (
+                 SELECT project_id, COUNT(*)::int AS open_count
+                 FROM student_support_requests
+                 WHERE status = 'pending'
+                 GROUP BY project_id
+             ) sup ON sup.project_id = pr.id::text
+             ORDER BY pr.created_at DESC, pr.id DESC
              LIMIT $1 OFFSET $2`,
             [limit + 1, offset]
         );

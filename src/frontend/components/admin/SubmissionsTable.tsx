@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, X, Search, Filter, Inbox, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { Eye, X, Search, Filter, Inbox, ChevronDown, ChevronRight, Trash2, MessageSquare } from "lucide-react";
 import { PortalMenu } from "@/frontend/components/ui/portal-menu";
 
 export interface TableSubmission {
@@ -15,6 +15,7 @@ export interface TableSubmission {
     description?: string;
     project_title?: string;
     status?: string;
+    open_support_count?: number;
     created_at?: string;
     date?: string;
     submittedAt?: string;
@@ -130,6 +131,12 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
     const router = useRouter();
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
+    const [needHelpOnly, setNeedHelpOnly] = useState(false);
+
+    const openHelpCount = useMemo(
+        () => submissions.filter((s) => Number(s.open_support_count || 0) > 0).length,
+        [submissions]
+    );
 
     const getStatusColor = (status?: string) => {
         const lower = status?.toLowerCase() || 'pending';
@@ -170,7 +177,9 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                 (statusFilter === "Approved" && currentStatus === "approved") ||
                 (statusFilter === "Rejected" && currentStatus === "rejected");
 
-            return matchesSearch && matchesStatus;
+            const matchesHelp = !needHelpOnly || Number(sub.open_support_count || 0) > 0;
+
+            return matchesSearch && matchesStatus && matchesHelp;
         });
 
         if (isDashboard) {
@@ -178,7 +187,7 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
         }
 
         return filtered;
-    }, [submissions, searchTerm, statusFilter, isDashboard]);
+    }, [submissions, searchTerm, statusFilter, needHelpOnly, isDashboard]);
 
     const colCount = isDashboard ? 6 : 7;
 
@@ -205,7 +214,24 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                         )}
                     </div>
 
-                    <div className="relative w-full sm:w-44 flex items-center">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => setNeedHelpOnly((v) => !v)}
+                            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                                needHelpOnly
+                                    ? "bg-amber-500/20 border-amber-400/45 text-amber-200"
+                                    : "bg-black/45 border-white/[0.08] text-zinc-300 hover:bg-white/[0.05]"
+                            }`}
+                        >
+                            <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Open Help Requests</span>
+                            <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[10px]">
+                                {openHelpCount}
+                            </span>
+                        </button>
+
+                        <div className="relative w-full sm:w-44 flex items-center">
                         <Filter className="absolute left-3.5 h-3.5 w-3.5 text-zinc-500 pointer-events-none" />
                         <select
                             value={statusFilter}
@@ -217,8 +243,9 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                             <option value="Approved" className="bg-[#090b12]">Approved</option>
                             <option value="Rejected" className="bg-[#090b12]">Rejected</option>
                         </select>
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                            <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -261,9 +288,17 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                                 </div>
 
                                 {/* Project title */}
-                                <p className="text-zinc-300 text-[13px] font-medium line-clamp-1">
-                                    {sub.project_title || "Untitled Project"}
-                                </p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="text-zinc-300 text-[13px] font-medium line-clamp-1">
+                                        {sub.project_title || "Untitled Project"}
+                                    </p>
+                                    {Number(sub.open_support_count || 0) > 0 && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-semibold text-amber-300 shrink-0">
+                                            <MessageSquare className="w-2.5 h-2.5" />
+                                            {sub.open_support_count} Help
+                                        </span>
+                                    )}
+                                </div>
 
                                 {/* Bottom row: Domain + Date + Action */}
                                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.04]">
@@ -358,9 +393,17 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                                             )}
                                             {/* Project Title */}
                                             <td className="px-5 py-3.5">
-                                                <span className="text-zinc-300 text-[13px] max-w-[180px] truncate block" title={sub.project_title || "Untitled Project"}>
-                                                    {sub.project_title || "Untitled Project"}
-                                                </span>
+                                                <div className="flex items-center gap-2 max-w-[240px]">
+                                                    <span className="text-zinc-300 text-[13px] truncate block" title={sub.project_title || "Untitled Project"}>
+                                                        {sub.project_title || "Untitled Project"}
+                                                    </span>
+                                                    {Number(sub.open_support_count || 0) > 0 && (
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-semibold text-amber-300 shrink-0">
+                                                            <MessageSquare className="w-2.5 h-2.5" />
+                                                            {sub.open_support_count}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
                                             {/* Domain */}
                                             <td className="px-5 py-3.5">

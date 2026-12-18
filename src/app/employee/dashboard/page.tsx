@@ -46,7 +46,7 @@ const DOC_LABELS: Record<string, string> = {
     record: "Project Record",
     ppt: "PPT Slides",
     viva: "Viva Q&A",
-    notes: "Internal Notes",
+    notes: "Project ZIP",
 };
 
 function getDocProgress(files: ProjectFile[] = []) {

@@ -10,9 +10,6 @@ import {
     CheckCircle,
     XCircle,
     Download,
-    Video,
-    Calendar,
-    Timer,
     ExternalLink,
     LogOut,
     FileText,
@@ -25,7 +22,6 @@ import {
     Presentation,
     ClipboardList,
     Layers,
-    Users,
     Camera,
     Loader2,
     X,
@@ -45,9 +41,12 @@ import {
     Terminal,
     CreditCard,
     ShieldCheck,
+    Github,
+    Receipt,
 } from "lucide-react";
 import { LogoutModal } from "@/frontend/components/ui/logout-modal";
 import { StudentDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
+import { PaymentReceiptModal } from "@/frontend/components/ui/payment-receipt-modal";
 
 /* ─── Types ─── */
 
@@ -70,9 +69,6 @@ interface Project {
     description: string;
     status: string;
     payment_status: string | null;
-    meeting_link: string | null;
-    meeting_date: string | null;
-    meeting_time: string | null;
     created_at: string;
     updated_at: string;
     order_id: string | null;
@@ -82,6 +78,13 @@ interface Project {
     tech_stack?: string;
     setup_instructions?: string;
     demo_url?: string;
+    github_username?: string;
+    github_repo_url?: string;
+    github_handover_status?: string;
+    total_amount?: number;
+    paid_amount?: number;
+    receipt_number?: string;
+    paid_at?: string | null;
     files: ProjectFile[];
 }
 
@@ -148,7 +151,7 @@ const DOCUMENT_TYPES = [
     { key: "record", type: "Project Record", subtitle: "Final record book document", icon: ClipboardList },
     { key: "ppt", type: "PPT Presentation", subtitle: "Project presentation slides", icon: Presentation },
     { key: "viva", type: "Viva Questions", subtitle: "Expected viva Q&A bank", icon: FileText },
-    { key: "notes", type: "Internal Notes", subtitle: "Architecture & guidance notes", icon: BookOpen },
+    { key: "notes", type: "Project ZIP", subtitle: "Complete source code archive (.zip)", icon: FileArchive },
 ];
 
 function getStageIndex(status: string): number {
@@ -437,6 +440,12 @@ export default function StudentDashboardPage() {
     const [supportMessage, setSupportMessage] = useState("");
     const [sendingSupport, setSendingSupport] = useState(false);
     const [supportFeedback, setSupportFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+    const [githubInput, setGithubInput] = useState("");
+    const [editingGithub, setEditingGithub] = useState(false);
+    const [savingGithub, setSavingGithub] = useState(false);
+    const [githubFeedback, setGithubFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+    const [receiptOpen, setReceiptOpen] = useState(false);
+    const [acceptingTransfer, setAcceptingTransfer] = useState(false);
 
     const hasFetched = useRef(false);
 
@@ -500,6 +509,77 @@ export default function StudentDashboardPage() {
         fetchProjects();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    useEffect(() => {
+        const current = projects[selectedIdx] || projects[0];
+        if (current) {
+            setGithubInput(current.github_username || "");
+            setEditingGithub(false);
+            setGithubFeedback(null);
+        }
+    }, [projects, selectedIdx]);
+
+    const handleSaveGithub = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setGithubFeedback(null);
+        const trimmed = githubInput.trim();
+        if (!trimmed) {
+            setGithubFeedback({ type: "error", text: "Please enter your GitHub username or profile link." });
+            return;
+        }
+        try {
+            setSavingGithub(true);
+            const res = await fetch("/api/student/github", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ github_username: trimmed }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                setGithubFeedback({ type: "error", text: data?.error || "Failed to save GitHub ID." });
+                return;
+            }
+            const cleanUsername = data.github_username as string;
+            setProjects((prev) =>
+                prev.map((p, idx) =>
+                    idx === selectedIdx || (projects.length === 1 && idx === 0)
+                        ? { ...p, github_username: cleanUsername }
+                        : p
+                )
+            );
+            setGithubInput(cleanUsername);
+            setEditingGithub(false);
+            setGithubFeedback({ type: "success", text: `Saved @${cleanUsername} for repository handover!` });
+        } catch {
+            setGithubFeedback({ type: "error", text: "Network error saving GitHub ID." });
+        } finally {
+            setSavingGithub(false);
+        }
+    };
+
+    const handleConfirmTransferAccepted = async () => {
+        try {
+            setAcceptingTransfer(true);
+            const res = await fetch("/api/student/github", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "accept" }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                setProjects((prev) =>
+                    prev.map((p, idx) =>
+                        idx === selectedIdx || (projects.length === 1 && idx === 0)
+                            ? { ...p, github_handover_status: "accepted" }
+                            : p
+                    )
+                );
+                setGithubFeedback({ type: "success", text: "Repository transfer marked as accepted!" });
+            }
+        } finally {
+            setAcceptingTransfer(false);
+        }
+    };
 
     const handleCopyOrder = async (orderId: string) => {
         try {
@@ -892,6 +972,55 @@ export default function StudentDashboardPage() {
                     </div>
                 </section>
 
+                {/* ─── GitHub Handover Prompt (shown prominently until provided) ─── */}
+                {!project?.github_username && (
+                    <section className="relative rounded-2xl bg-gradient-to-r from-indigo-500/[0.1] via-[#090b12]/90 to-emerald-500/[0.08] border border-indigo-400/25 backdrop-blur-xl p-5 sm:p-6 shadow-[0_18px_50px_-20px_rgba(99,102,241,0.4)]">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div className="flex items-start gap-3.5">
+                                <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                                    <Github className="w-5 h-5 text-indigo-300" />
+                                </div>
+                                <div className="space-y-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-indigo-300">
+                                            Action Required · Project Handover
+                                        </span>
+                                    </div>
+                                    <h2 className="text-sm sm:text-base font-bold text-white">
+                                        Share your GitHub ID to transfer your repository
+                                    </h2>
+                                    <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+                                        We transfer full ownership of your project GitHub repository directly to your GitHub account upon handover. Enter your GitHub username or profile URL below.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={handleSaveGithub} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:min-w-[390px]">
+                                <input
+                                    type="text"
+                                    value={githubInput}
+                                    onChange={(e) => setGithubInput(e.target.value)}
+                                    placeholder="e.g. octocat or github.com/octocat"
+                                    className="flex-1 h-10 px-3.5 rounded-xl bg-black/50 border border-white/[0.12] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400/60"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={savingGithub}
+                                    className="h-10 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-50 text-xs font-semibold text-white transition-colors inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                                >
+                                    {savingGithub ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Github className="w-3.5 h-3.5" />}
+                                    <span>{savingGithub ? "Saving..." : "Submit GitHub ID"}</span>
+                                </button>
+                            </form>
+                        </div>
+                        {githubFeedback && (
+                            <p className={`mt-3 text-xs ${githubFeedback.type === "error" ? "text-rose-400" : "text-emerald-400"}`}>
+                                {githubFeedback.text}
+                            </p>
+                        )}
+                    </section>
+                )}
+
                 {/* ═══════════════════════════════════════════
                     § 2 — Live Pipeline Progress
                    ═══════════════════════════════════════════ */}
@@ -910,108 +1039,42 @@ export default function StudentDashboardPage() {
                 </GlassCard>
 
                 {/* ═══════════════════════════════════════════
-                    § 3 — Project Overview + Mentorship Meeting
+                    § 3 — Project Overview
                    ═══════════════════════════════════════════ */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* Project Overview — 7 cols */}
-                    <GlassCard
-                        eyebrow="Specification"
-                        title="Project Overview"
-                        icon={FolderKanban}
-                        accent="indigo"
-                        className="lg:col-span-7"
-                    >
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="rounded-xl bg-black/30 border border-white/[0.05] p-3.5 space-y-1">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
-                                    Submitted Date
-                                </span>
-                                <span className="text-sm font-medium text-zinc-200">
-                                    {formatDate(project?.created_at) || "—"}
-                                </span>
-                            </div>
-                            <div className="rounded-xl bg-black/30 border border-white/[0.05] p-3.5 space-y-1">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
-                                    Last Updated
-                                </span>
-                                <span className="text-sm font-medium text-zinc-200">
-                                    {formatDate(project?.updated_at || project?.created_at) || "—"}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="rounded-xl bg-black/30 border border-white/[0.05] p-4 space-y-2">
+                <GlassCard
+                    eyebrow="Specification"
+                    title="Project Overview"
+                    icon={FolderKanban}
+                    accent="indigo"
+                >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="rounded-xl bg-black/30 border border-white/[0.05] p-3.5 space-y-1">
                             <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
-                                Project Requirements & Scope
+                                Submitted Date
                             </span>
-                            <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
-                                {project?.description || "No project description provided."}
-                            </p>
+                            <span className="text-sm font-medium text-zinc-200">
+                                {formatDate(project?.created_at) || "—"}
+                            </span>
                         </div>
-                    </GlassCard>
+                        <div className="rounded-xl bg-black/30 border border-white/[0.05] p-3.5 space-y-1">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
+                                Last Updated
+                            </span>
+                            <span className="text-sm font-medium text-zinc-200">
+                                {formatDate(project?.updated_at || project?.created_at) || "—"}
+                            </span>
+                        </div>
+                    </div>
 
-                    {/* Mentorship Meeting — 5 cols */}
-                    <GlassCard
-                        eyebrow="Live Session"
-                        title="Mentorship Meeting"
-                        icon={Video}
-                        accent="teal"
-                        className="lg:col-span-5"
-                    >
-                        {project?.meeting_link || project?.meeting_date ? (
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gradient-to-br from-indigo-500/10 to-emerald-500/5 border border-indigo-400/20">
-                                    <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shrink-0">
-                                        <Users className="w-5 h-5 text-indigo-300" />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] text-indigo-300/80 font-mono uppercase tracking-wider">Engineering Review</p>
-                                        <p className="text-sm text-white font-semibold">Project Immortal Mentor</p>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
-                                    {project.meeting_date && (
-                                        <div className="flex items-center gap-3 p-3.5 rounded-xl bg-black/30 border border-white/[0.05]">
-                                            <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
-                                            <div>
-                                                <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Date</p>
-                                                <p className="text-xs sm:text-sm font-medium text-zinc-100">{project.meeting_date}</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {project.meeting_time && (
-                                        <div className="flex items-center gap-3 p-3.5 rounded-xl bg-black/30 border border-white/[0.05]">
-                                            <Timer className="w-4 h-4 text-indigo-400 shrink-0" />
-                                            <div>
-                                                <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Time</p>
-                                                <p className="text-xs sm:text-sm font-medium text-zinc-100">{project.meeting_time}</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {project.meeting_link && (
-                                    <a
-                                        href={project.meeting_link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-gradient-to-r from-indigo-500 to-emerald-500 hover:opacity-95 transition-opacity text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(99,102,241,0.5)]"
-                                    >
-                                        <ExternalLink className="w-4 h-4" />
-                                        Join Live Meeting
-                                    </a>
-                                )}
-                            </div>
-                        ) : (
-                            <EmptyState
-                                icon={Video}
-                                title="No meeting scheduled yet"
-                                message="Once our engineering team schedules a project walkthrough or viva briefing, your join link will appear here."
-                            />
-                        )}
-                    </GlassCard>
-                </div>
+                    <div className="rounded-xl bg-black/30 border border-white/[0.05] p-4 space-y-2">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
+                            Project Requirements & Scope
+                        </span>
+                        <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
+                            {project?.description || "No project description provided."}
+                        </p>
+                    </div>
+                </GlassCard>
 
                 {/* ═══════════════════════════════════════════
                     § 4 — Project Documentation (4 Core Slots)
@@ -1233,22 +1296,65 @@ export default function StudentDashboardPage() {
                                     {project?.order_id || "Pending"}
                                 </span>
                             </div>
-                            <div className="flex items-center justify-between p-3.5 rounded-xl bg-black/35 border border-white/[0.05]">
-                                <span className="text-xs text-zinc-400 flex items-center gap-1.5">
-                                    <CreditCard className="w-3.5 h-3.5 text-zinc-500" />
-                                    Payment Status
-                                </span>
-                                <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                                        project?.payment_status === "Paid"
-                                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
-                                            : project?.payment_status === "Partial"
-                                            ? "bg-indigo-500/10 border-indigo-500/25 text-indigo-300"
-                                            : "bg-amber-500/10 border-amber-500/25 text-amber-300"
-                                    }`}
-                                >
-                                    {project?.payment_status || "Pending"}
-                                </span>
+                            <div className="p-3.5 rounded-xl bg-black/35 border border-white/[0.05] space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs text-zinc-400 flex items-center gap-1.5">
+                                        <CreditCard className="w-3.5 h-3.5 text-zinc-500" />
+                                        Payment Status
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                                                project?.payment_status === "Paid"
+                                                    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
+                                                    : project?.payment_status === "Partial"
+                                                    ? "bg-indigo-500/10 border-indigo-500/25 text-indigo-300"
+                                                    : "bg-amber-500/10 border-amber-500/25 text-amber-300"
+                                            }`}
+                                        >
+                                            {project?.payment_status || "Pending"}
+                                        </span>
+                                        {project?.payment_status === "Paid" && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setReceiptOpen(true)}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 cursor-pointer transition-colors"
+                                            >
+                                                <Receipt className="w-3 h-3" />
+                                                View Receipt
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                                {Number(project?.total_amount || 0) > 0 && (() => {
+                                    const totalAmt = Number(project?.total_amount || 0);
+                                    const paidAmt = Number(project?.paid_amount || 0);
+                                    const dueAmt = Math.max(0, totalAmt - paidAmt);
+                                    return (
+                                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.05] text-[11px]">
+                                            <div>
+                                                <span className="text-zinc-500 block">Total</span>
+                                                <span className="font-mono font-semibold text-white">₹{totalAmt.toLocaleString("en-IN")}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-zinc-500 block">Paid</span>
+                                                <span className="font-mono font-semibold text-emerald-400">₹{paidAmt.toLocaleString("en-IN")}</span>
+                                            </div>
+                                            <div>
+                                                <span className="text-zinc-500 block">Balance Due</span>
+                                                <span className={`font-mono font-semibold ${dueAmt === 0 ? "text-emerald-400" : "text-amber-300"}`}>
+                                                    ₹{dueAmt.toLocaleString("en-IN")}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
+                                {project?.receipt_number && (
+                                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/[0.04]">
+                                        <span className="text-zinc-500">Receipt No</span>
+                                        <span className="font-mono text-emerald-300">{project.receipt_number}</span>
+                                    </div>
+                                )}
                             </div>
                             <div className="flex items-center justify-between p-3.5 rounded-xl bg-black/35 border border-white/[0.05]">
                                 <span className="text-xs text-zinc-400">Documentation Package</span>
@@ -1259,6 +1365,128 @@ export default function StudentDashboardPage() {
                             <div className="flex items-center justify-between p-3.5 rounded-xl bg-black/35 border border-white/[0.05]">
                                 <span className="text-xs text-zinc-400">Project Approval</span>
                                 <StatusBadge status={project?.status || "pending"} />
+                            </div>
+                            <div className="p-3.5 rounded-xl bg-black/35 border border-white/[0.05] space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs text-zinc-400 flex items-center gap-1.5">
+                                        <Github className="w-3.5 h-3.5 text-zinc-400" />
+                                        GitHub Repo Transfer ID
+                                    </span>
+                                    {project?.github_username && !editingGithub ? (
+                                        <div className="flex items-center gap-2">
+                                            <a
+                                                href={`https://github.com/${project.github_username}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-xs font-mono font-semibold text-emerald-400 hover:underline inline-flex items-center gap-1"
+                                            >
+                                                @{project.github_username}
+                                                <ArrowUpRight className="w-3 h-3" />
+                                            </a>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setGithubInput(project.github_username || "");
+                                                    setGithubFeedback(null);
+                                                    setEditingGithub(true);
+                                                }}
+                                                className="text-[11px] font-medium text-zinc-400 hover:text-white px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] cursor-pointer"
+                                            >
+                                                Edit
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <span className="text-[11px] font-mono text-amber-300">Required for transfer</span>
+                                    )}
+                                </div>
+
+                                {(!project?.github_username || editingGithub) && (
+                                    <form onSubmit={handleSaveGithub} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                        <input
+                                            type="text"
+                                            value={githubInput}
+                                            onChange={(e) => setGithubInput(e.target.value)}
+                                            placeholder="GitHub username or profile link"
+                                            className="flex-1 h-9 px-3 rounded-lg bg-black/50 border border-white/[0.1] text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
+                                        />
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="submit"
+                                                disabled={savingGithub}
+                                                className="h-9 px-3.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer disabled:opacity-50"
+                                            >
+                                                {savingGithub ? "Saving..." : "Save"}
+                                            </button>
+                                            {editingGithub && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setEditingGithub(false);
+                                                        setGithubFeedback(null);
+                                                    }}
+                                                    className="h-9 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-xs text-zinc-400 cursor-pointer"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            )}
+                                        </div>
+                                    </form>
+                                )}
+
+                                {githubFeedback && (
+                                    <p className={`text-[11px] ${githubFeedback.type === "error" ? "text-rose-400" : "text-emerald-400"}`}>
+                                        {githubFeedback.text}
+                                    </p>
+                                )}
+
+                                {/* Handover Transfer Status & Repo URL */}
+                                {(project?.github_repo_url || project?.github_handover_status === "sent" || project?.github_handover_status === "accepted") && (
+                                    <div className="pt-2.5 border-t border-white/[0.05] space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[11px] text-zinc-400">Repo Handover Status</span>
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                                    project?.github_handover_status === "accepted"
+                                                        ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                                                        : project?.github_handover_status === "sent"
+                                                        ? "bg-indigo-500/15 border-indigo-400/35 text-indigo-200"
+                                                        : "bg-amber-500/10 border-amber-500/25 text-amber-300"
+                                                }`}
+                                            >
+                                                {project?.github_handover_status === "accepted"
+                                                    ? "Accepted"
+                                                    : project?.github_handover_status === "sent"
+                                                    ? "Transfer Sent — Check GitHub Email"
+                                                    : "Pending Transfer"}
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {project?.github_repo_url && (
+                                                <a
+                                                    href={project.github_repo_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs font-semibold text-indigo-200 transition-colors"
+                                                >
+                                                    <Github className="w-3.5 h-3.5" />
+                                                    Open GitHub Repo
+                                                    <ArrowUpRight className="w-3 h-3" />
+                                                </a>
+                                            )}
+                                            {project?.github_handover_status === "sent" && (
+                                                <button
+                                                    type="button"
+                                                    disabled={acceptingTransfer}
+                                                    onClick={handleConfirmTransferAccepted}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <Check className="w-3.5 h-3.5" />
+                                                    {acceptingTransfer ? "Confirming..." : "Confirm Accepted"}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </GlassCard>
@@ -1587,7 +1815,7 @@ export default function StudentDashboardPage() {
                                     Topic
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
-                                    {["Question", "Revision Request", "Viva / Meeting", "Document Issue"].map((t) => (
+                                    {["Question", "Revision Request", "Viva Prep", "Document Issue"].map((t) => (
                                         <button
                                             key={t}
                                             type="button"
@@ -1612,7 +1840,7 @@ export default function StudentDashboardPage() {
                                     rows={4}
                                     value={supportMessage}
                                     onChange={(e) => setSupportMessage(e.target.value)}
-                                    placeholder="Describe your question, requested change, or preferred meeting time..."
+                                    placeholder="Describe your question, requested change, or issue..."
                                     required
                                     minLength={5}
                                     className="w-full p-3.5 rounded-xl bg-black/40 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50 transition-colors resize-none"
@@ -1656,6 +1884,27 @@ export default function StudentDashboardPage() {
                     </div>
                 </div>
             )}
+
+            <PaymentReceiptModal
+                isOpen={receiptOpen}
+                onClose={() => setReceiptOpen(false)}
+                receipt={
+                    project
+                        ? {
+                              receiptNumber:
+                                  project.receipt_number || `RCPT-${project.order_id || project.id}`,
+                              orderId: project.order_id || "",
+                              studentName: project.name,
+                              studentEmail: project.email,
+                              projectTitle: project.name ? `${project.project_title || "Project"}` : "Project",
+                              domain: project.domain,
+                              totalAmount: Number(project.total_amount || 0),
+                              paidAmount: Number(project.paid_amount || 0),
+                              paidAt: project.paid_at || null,
+                          }
+                        : null
+                }
+            />
         </div>
     );
 }

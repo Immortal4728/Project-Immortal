@@ -21,7 +21,7 @@ export default function WhyUsPage() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
-                        className={`${spaceGrotesk.className} text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.02em] leading-[1.08] transform-gpu bg-gradient-to-br from-white via-zinc-100 to-indigo-300 bg-clip-text text-transparent`}
+                        className={`${spaceGrotesk.className} text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.02em] leading-[1.15] pb-2 transform-gpu bg-gradient-to-br from-white via-zinc-100 to-indigo-300 bg-clip-text text-transparent`}
                     >
                         Why Choose Project Immortal
                     </motion.h1>
@@ -43,7 +43,7 @@ export default function WhyUsPage() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.2 }}
                         transition={{ duration: 0.5 }}
-                        className="text-3xl font-bold text-center tracking-[-0.02em] leading-[1.08] transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
+                        className="text-3xl font-bold text-center tracking-[-0.02em] leading-[1.15] pb-1 transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
                     >
                         Core Differences
                     </motion.h2>
@@ -92,7 +92,7 @@ export default function WhyUsPage() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="text-4xl md:text-5xl font-bold text-center tracking-[-0.02em] leading-[1.08] transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
+                        className="text-4xl md:text-5xl font-bold text-center tracking-[-0.02em] leading-[1.15] pb-1 transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
                     >
                         Core Differences
                     </motion.h2>
@@ -146,7 +146,7 @@ export default function WhyUsPage() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="text-3xl sm:text-4xl md:text-5xl font-bold text-center tracking-[-0.02em] leading-[1.08] transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
+                        className="text-3xl sm:text-4xl md:text-5xl font-bold text-center tracking-[-0.02em] leading-[1.15] pb-1 transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
                     >
                         How We Work
                     </motion.h2>

@@ -22,7 +22,6 @@ import {
   Sparkles,
   ImageUp,
   MessageSquare,
-  CalendarPlus,
   FolderKanban,
   Clock,
   CheckCircle,
@@ -54,9 +53,6 @@ interface CustomerCard {
   student_profile_photo?: string;
   domain?: string;
   status?: string;
-  meeting_date?: string;
-  meeting_time?: string;
-  meeting_link?: string;
 }
 
 /* ─── Crop Helpers ─── */
@@ -117,7 +113,6 @@ export default function AdminProfilePage() {
   const [uploadingAdmin, setUploadingAdmin] = useState(false);
 
   // Modals state
-  const [meetingModalOpen, setMeetingModalOpen] = useState(false);
   const [progressModalOpen, setProgressModalOpen] = useState(false);
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [activeCustomerId, setActiveCustomerId] = useState<string | null>(null);
@@ -129,12 +124,6 @@ export default function AdminProfilePage() {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   };
-
-  // Meeting form
-  const [meetingDate, setMeetingDate] = useState("");
-  const [meetingTime, setMeetingTime] = useState("");
-  const [meetingLink, setMeetingLink] = useState("");
-  const [savingMeeting, setSavingMeeting] = useState(false);
 
   // Progress form
   const [progressStatus, setProgressStatus] = useState("pending");
@@ -215,37 +204,6 @@ export default function AdminProfilePage() {
   ];
 
   /* ─── Control Handlers ─── */
-  const openMeetingModal = (c: CustomerCard) => {
-    setActiveCustomerId(c.id);
-    setMeetingDate(c.meeting_date || "");
-    setMeetingTime(c.meeting_time || "");
-    setMeetingLink(c.meeting_link || "");
-    setMeetingModalOpen(true);
-  };
-
-  const handleSaveMeeting = async () => {
-    if (!activeCustomerId) return;
-    try {
-      setSavingMeeting(true);
-      const res = await fetch(`/api/admin/customers/${activeCustomerId}/meeting`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ meeting_date: meetingDate, meeting_time: meetingTime, meeting_link: meetingLink })
-      });
-      if (res.ok) {
-        setCustomers((prev) => prev.map(c => c.id === activeCustomerId ? { ...c, meeting_date: meetingDate, meeting_time: meetingTime, meeting_link: meetingLink } : c));
-        setMeetingModalOpen(false);
-        showToast("Meeting scheduled successfully!", "success");
-      } else {
-        showToast("Failed to save meeting", "error");
-      }
-    } catch {
-      showToast("Error saving meeting", "error");
-    } finally {
-      setSavingMeeting(false);
-    }
-  };
-
   const openProgressModal = async (c: CustomerCard) => {
     setActiveCustomerId(c.id);
     setProgressStatus(c.status || "submitted"); // Default fallback
@@ -554,12 +512,12 @@ export default function AdminProfilePage() {
                 return (
                   <div
                     key={c.id}
-                    className="group relative bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_18px_45px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-white/[0.16] hover:-translate-y-1 transition-all duration-300"
+                    className="group relative flex flex-col h-full bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_18px_45px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-white/[0.16] hover:-translate-y-1 transition-all duration-300"
                   >
                     {/* Top accent line */}
                     <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent opacity-40 group-hover:opacity-100 transition-opacity duration-500" />
 
-                    <div className="p-6 flex flex-col items-center">
+                    <div className="p-6 flex flex-col items-center flex-1 w-full">
                       {/* ─ Avatar ─ */}
                       <div className="relative mb-4">
                         <div className="w-[84px] h-[84px] rounded-full overflow-hidden bg-zinc-800/80 ring-[3px] ring-white/[0.06] ring-offset-[4px] ring-offset-[#0b0b0b] group-hover:ring-white/[0.12] transition-all duration-300">
@@ -593,12 +551,16 @@ export default function AdminProfilePage() {
                         {c.project_title || "Untitled Domain"}
                       </p>
 
-                      {/* ─ Badges ─ */}
-                      <div className="flex flex-wrap items-center justify-center gap-2 mb-2 w-full">
-                        {c.domain && (
+                      {/* ─ Badges (consistent vertical hierarchy across all cards) ─ */}
+                      <div className="flex flex-col items-center justify-center gap-2 mb-2 w-full">
+                        {c.domain ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-semibold tracking-wide truncate max-w-full">
                             <Layers className="w-2.5 h-2.5 shrink-0" />
                             <span className="truncate">{c.domain}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.06] text-zinc-500 text-[10px] font-semibold tracking-wide">
+                            General
                           </span>
                         )}
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${statusConfig.bg} border ${statusConfig.border} ${statusConfig.text} text-[10px] font-semibold tracking-wide whitespace-nowrap`}>
@@ -607,46 +569,39 @@ export default function AdminProfilePage() {
                         </span>
                       </div>
 
-                      {/* ─ Divider ─ */}
-                      <div className="w-full h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent my-4" />
+                      {/* ─ Bottom Pinned Divider + Actions ─ */}
+                      <div className="mt-auto w-full pt-4">
+                        <div className="w-full h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent mb-4" />
 
-                      {/* ─ Actions ─ */}
-                      <div className="grid grid-cols-2 gap-2 w-full">
-                        <button
-                          onClick={() => router.push(`/admin/submissions/${c.id}`)}
-                          className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-all duration-200 border border-white/[0.04] hover:border-white/[0.1] text-[11px] font-medium"
-                          title="View Details"
-                        >
-                          <Eye className="w-3 h-3" />
-                          Details
-                        </button>
-                        <button
-                          onClick={() => openMeetingModal(c)}
-                          className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-sky-500/[0.06] hover:bg-sky-500/[0.14] text-sky-400 hover:text-sky-300 transition-all duration-200 border border-sky-500/[0.08] hover:border-sky-500/[0.25] text-[11px] font-medium"
-                          title="Schedule Meeting"
-                        >
-                          <CalendarPlus className="w-3 h-3" />
-                          Meeting
-                        </button>
-                        <button
-                          onClick={() => {
-                            setActiveCustomerId(c.id);
-                            setDocsModalOpen(true);
-                          }}
-                          className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-violet-500/[0.06] hover:bg-violet-500/[0.14] text-violet-400 hover:text-violet-300 transition-all duration-200 border border-violet-500/[0.08] hover:border-violet-500/[0.25] text-[11px] font-medium"
-                          title="Open Documents"
-                        >
-                          <FileText className="w-3 h-3" />
-                          Documents
-                        </button>
-                        <button
-                          onClick={() => openProgressModal(c)}
-                          className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-emerald-500/[0.06] hover:bg-emerald-500/[0.14] text-emerald-400 hover:text-emerald-300 transition-all duration-200 border border-emerald-500/[0.08] hover:border-emerald-500/[0.25] text-[11px] font-medium"
-                          title="Update Progress"
-                        >
-                          <FolderKanban className="w-3 h-3" />
-                          Progress
-                        </button>
+                        <div className="grid grid-cols-2 gap-2 w-full">
+                          <button
+                            onClick={() => router.push(`/admin/submissions/${c.id}`)}
+                            className="col-span-2 py-2 flex justify-center items-center gap-1.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-all duration-200 border border-white/[0.04] hover:border-white/[0.1] text-[11px] font-medium"
+                            title="View Details"
+                          >
+                            <Eye className="w-3 h-3" />
+                            View Details
+                          </button>
+                          <button
+                            onClick={() => {
+                              setActiveCustomerId(c.id);
+                              setDocsModalOpen(true);
+                            }}
+                            className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-violet-500/[0.06] hover:bg-violet-500/[0.14] text-violet-400 hover:text-violet-300 transition-all duration-200 border border-violet-500/[0.08] hover:border-violet-500/[0.25] text-[11px] font-medium"
+                            title="Open Documents"
+                          >
+                            <FileText className="w-3 h-3" />
+                            Documents
+                          </button>
+                          <button
+                            onClick={() => openProgressModal(c)}
+                            className="py-2 flex justify-center items-center gap-1.5 rounded-xl bg-emerald-500/[0.06] hover:bg-emerald-500/[0.14] text-emerald-400 hover:text-emerald-300 transition-all duration-200 border border-emerald-500/[0.08] hover:border-emerald-500/[0.25] text-[11px] font-medium"
+                            title="Update Progress"
+                          >
+                            <FolderKanban className="w-3 h-3" />
+                            Progress
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -752,85 +707,6 @@ export default function AdminProfilePage() {
       )}
 
       {/* ════════════════════════════════════════════
-          MEETING SCHEDULE MODAL
-         ════════════════════════════════════════════ */}
-      {meetingModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 font-[family-name:var(--font-body)]">
-          <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-md"
-            onClick={() => setMeetingModalOpen(false)}
-          />
-          <div className="relative bg-[#090b12]/95 border border-white/10 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] w-full max-w-[440px] overflow-hidden backdrop-blur-2xl">
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-base font-bold text-white tracking-tight">Schedule Mentorship Meeting</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">Set date, time, and meeting link for the student</p>
-              </div>
-              <button
-                onClick={() => setMeetingModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="px-6 py-5 space-y-4 border-b border-white/[0.06]">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-                    Date
-                  </label>
-                  <input
-                    type="date"
-                    value={meetingDate}
-                    onChange={(e) => setMeetingDate(e.target.value)}
-                    className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-400/60"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-                    Time
-                  </label>
-                  <input
-                    type="time"
-                    value={meetingTime}
-                    onChange={(e) => setMeetingTime(e.target.value)}
-                    className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-400/60"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-                  Meeting Link
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://meet.google.com/..."
-                  value={meetingLink}
-                  onChange={(e) => setMeetingLink(e.target.value)}
-                  className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm placeholder-zinc-600 outline-none focus:border-sky-400/60"
-                />
-              </div>
-            </div>
-            <div className="px-6 py-4 bg-black/40 flex items-center justify-end gap-3">
-              <button
-                onClick={() => setMeetingModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveMeeting}
-                disabled={savingMeeting}
-                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 transition-all shadow-lg shadow-sky-500/20 flex items-center gap-2"
-              >
-                {savingMeeting ? <><Loader2 className="w-4 h-4 animate-spin" />Saving...</> : "Save Meeting"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ════════════════════════════════════════════
           PROGRESS MODAL
          ════════════════════════════════════════════ */}
       {progressModalOpen && (
@@ -903,7 +779,7 @@ export default function AdminProfilePage() {
             className="absolute inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setDocsModalOpen(false)}
           />
-          <div className="relative bg-[#050505] border border-white/[0.08] rounded-2xl shadow-[0_20px_80px_rgba(0,0,0,0.8)] w-full h-full max-w-7xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col">
+          <div className="relative bg-[#070910]/95 border border-white/[0.1] rounded-2xl shadow-[0_24px_90px_rgba(0,0,0,0.85)] w-full max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col backdrop-blur-2xl">
             <div className="sticky top-0 z-10 flex items-center justify-end px-4 py-3 bg-[#050505]/90 backdrop-blur flex-shrink-0 border-b border-white/[0.06]">
               <button
                 onClick={() => setDocsModalOpen(false)}

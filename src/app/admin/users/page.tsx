@@ -285,7 +285,7 @@ export default function UsersPage() {
                 Access Control
               </span>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
-                Team Members
+                Employee Management
               </h1>
               <p className="text-zinc-400 tracking-wide text-xs sm:text-sm">
                 Manage internal employees and team access.

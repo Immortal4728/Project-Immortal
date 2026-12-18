@@ -130,7 +130,7 @@ export default function StartProjectPage() {
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:gap-3 pt-1 sm:pt-2">
+                        <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:gap-3 pt-2">
                             {[
                                 {
                                     icon: Layers,

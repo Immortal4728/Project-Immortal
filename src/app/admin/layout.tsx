@@ -56,7 +56,7 @@ export default function AdminLayout({
             </div>
 
             {/* Main Content Area */}
-            <main className="relative z-10 flex-1 flex flex-col h-screen overflow-y-auto bg-transparent pt-[62px] md:pt-0">
+            <main className="relative flex-1 flex flex-col h-screen overflow-y-auto bg-transparent pt-[62px] md:pt-0">
                 <div className="w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 md:p-10 lg:p-12 font-[family-name:var(--font-body)]">
                     {children}
                 </div>

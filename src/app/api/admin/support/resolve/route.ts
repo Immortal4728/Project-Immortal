@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { query } from "@/database/db";
 import { ensureProjectWorkspaceSchema } from "@/backend/support/support-requests";
 import { invalidateStudentSessionCache } from "@/backend/cache/student-cache";
+import { invalidateSubmissionsPage1Cache } from "@/backend/cache/submissions-cache";
 
 export async function POST(req: Request) {
     try {
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
         }
 
         invalidateStudentSessionCache();
+        invalidateSubmissionsPage1Cache();
 
         return NextResponse.json({ success: true, data: res.rows[0] });
     } catch (err) {

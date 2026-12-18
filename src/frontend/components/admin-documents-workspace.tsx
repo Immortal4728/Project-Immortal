@@ -26,7 +26,7 @@ const DOC_SLOTS = [
     { id: "record", label: "Project Record", desc: "Final record book document" },
     { id: "ppt", label: "PPT Presentation", desc: "Project presentation slides" },
     { id: "viva", label: "Viva Questions", desc: "List of expected questions" },
-    { id: "notes", label: "Internal Notes", desc: "Additional guidance notes" },
+    { id: "notes", label: "Project ZIP", desc: "Complete source code archive (.zip)" },
 ];
 
 const DOC_TYPE_LABELS = DOC_SLOTS.reduce((acc, slot) => {
@@ -463,7 +463,7 @@ export default function AdminDocumentsWorkspace({
             <div className="p-3 sm:p-4 rounded-xl border border-white/[0.04] bg-white/[0.01] flex items-start gap-3">
                 <Shield className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
                 <p className="text-[11px] text-zinc-500 leading-relaxed">
-                    As an admin, you can directly upload, replace, or delete project documentation. Only pdf, docx, ppt, pptx, and txt files are accepted. Max file size: 20MB.
+                    As an admin, you can directly upload, replace, or delete project documentation. Only pdf, docx, ppt, pptx, txt, and zip files are accepted. Max file size: 20MB.
                 </p>
             </div>
         </div>

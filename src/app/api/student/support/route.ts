@@ -4,6 +4,7 @@ import { query } from "@/database/db";
 import { sendTelegramMessage } from "@/backend/notifications/telegram";
 import { createSupportRequest } from "@/backend/support/support-requests";
 import { invalidateStudentSessionCache } from "@/backend/cache/student-cache";
+import { invalidateSubmissionsPage1Cache } from "@/backend/cache/submissions-cache";
 
 function escapeHtml(text: string): string {
     return text
@@ -88,6 +89,7 @@ export async function POST(req: Request) {
         });
 
         invalidateStudentSessionCache();
+        invalidateSubmissionsPage1Cache();
 
         const rawDigits = studentPhone.replace(/\D/g, "");
         const waDigits = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;

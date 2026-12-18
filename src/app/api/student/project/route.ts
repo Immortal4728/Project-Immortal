@@ -31,9 +31,12 @@ export async function POST(req: Request) {
             `SELECT
                 pr.id, pr.name, pr.email, pr.phone, pr.project_title, pr.domain,
                 pr.description, pr.status, pr.payment_status,
-                pr.meeting_link, pr.meeting_date, pr.meeting_time,
                 pr.order_id, pr.created_at, pr.updated_at,
-                pr.student_profile_photo, pr.progress_stage,
+                pr.student_profile_photo, pr.progress_stage, pr.github_username,
+                pr.github_repo_url, pr.github_handover_status,
+                COALESCE(pr.total_amount, 0)::float8 AS total_amount,
+                COALESCE(pr.paid_amount, 0)::float8 AS paid_amount,
+                pr.receipt_number, pr.paid_at,
                 COALESCE(
                     json_agg(
                         json_build_object(

@@ -22,9 +22,13 @@ import {
     ExternalLink,
     CheckCircle,
     MessageSquare,
+    Github,
+    Receipt,
+    IndianRupee,
 } from "lucide-react";
 import Alert from "@/frontend/components/ui/alert";
 import { PortalMenu } from "@/frontend/components/ui/portal-menu";
+import { PaymentReceiptModal } from "@/frontend/components/ui/payment-receipt-modal";
 
 /* ─── Types ─── */
 interface Submission {
@@ -42,6 +46,13 @@ interface Submission {
     tech_stack?: string;
     setup_instructions?: string;
     demo_url?: string;
+    github_username?: string;
+    github_repo_url?: string;
+    github_handover_status?: string;
+    total_amount?: number;
+    paid_amount?: number;
+    receipt_number?: string;
+    paid_at?: string | null;
     created_at?: string;
     date?: string;
     submittedAt?: string;
@@ -258,6 +269,18 @@ export default function SubmissionDetailPage() {
     const [setupInstructions, setSetupInstructions] = useState("");
     const [savingGuide, setSavingGuide] = useState(false);
 
+    // Pricing, partial payment, receipt & GitHub handover states
+    const [totalAmountInput, setTotalAmountInput] = useState("");
+    const [partialPaidInput, setPartialPaidInput] = useState("");
+    const [showPartialInput, setShowPartialInput] = useState(false);
+    const [confirmPriceModalOpen, setConfirmPriceModalOpen] = useState(false);
+    const [savingPayment, setSavingPayment] = useState(false);
+    const [receiptOpen, setReceiptOpen] = useState(false);
+
+    const [githubRepoUrl, setGithubRepoUrl] = useState("");
+    const [githubHandoverStatus, setGithubHandoverStatus] = useState("pending");
+    const [savingHandover, setSavingHandover] = useState(false);
+
     // Support replies
     const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
     const [resolvingId, setResolvingId] = useState<string | null>(null);
@@ -291,6 +314,15 @@ export default function SubmissionDetailPage() {
                     setTechStack(json.data.tech_stack || "");
                     setDemoUrl(json.data.demo_url || "");
                     setSetupInstructions(json.data.setup_instructions || "");
+                    setTotalAmountInput(
+                        Number(json.data.total_amount || 0) > 0 ? String(Number(json.data.total_amount)) : ""
+                    );
+                    setPartialPaidInput("");
+                    setShowPartialInput(
+                        String(json.data.payment_status || "").toLowerCase() === "partial"
+                    );
+                    setGithubRepoUrl(json.data.github_repo_url || "");
+                    setGithubHandoverStatus(json.data.github_handover_status || "pending");
                 }
             } catch (err) {
                 console.error("Error fetching submission:", err);
@@ -338,24 +370,129 @@ export default function SubmissionDetailPage() {
 
     const handlePaymentChange = async (nextPayment: string) => {
         if (!submission) return;
-        setUpdating(true);
+        if (nextPayment === "Partial") {
+            setShowPartialInput(true);
+            setPartialPaidInput("");
+            setSubmission((prev) => (prev ? { ...prev, payment_status: "Partial" } : prev));
+            return;
+        }
+        setShowPartialInput(false);
+
+        await savePricingPayload(
+            { payment_status: nextPayment },
+            nextPayment === "Paid"
+                ? "Marked Paid & Official Receipt generated!"
+                : `Payment status set to ${nextPayment}`
+        );
+    };
+
+    const savePricingPayload = async (
+        payload: {
+            total_amount?: number;
+            paid_amount?: number;
+            add_paid_amount?: number;
+            payment_status?: string;
+        },
+        successMessage: string
+    ) => {
+        if (!submission) return;
+        setSavingPayment(true);
         try {
             const res = await fetch(`/api/admin/submissions/${submission.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ payment_status: nextPayment }),
+                body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (data?.success) {
                 setSubmission(data.data);
-                showAlert("success", `Payment status set to ${nextPayment}`);
+                setTotalAmountInput("");
+                setPartialPaidInput("");
+                setShowPartialInput(
+                    String(data.data.payment_status || "").toLowerCase() === "partial"
+                );
+                showAlert("success", successMessage);
             } else {
-                showAlert("error", data?.error || "Failed to update payment status");
+                showAlert("error", data?.error || "Failed to save payment details");
             }
         } catch {
-            showAlert("error", "Network error updating payment status");
+            showAlert("error", "Network error saving payment details");
         } finally {
-            setUpdating(false);
+            setSavingPayment(false);
+        }
+    };
+
+    const handleSaveTotalAmount = (e: React.FormEvent) => {
+        e.preventDefault();
+        const totalVal = Math.round((Number(totalAmountInput) || 0) * 100) / 100;
+        if (totalVal <= 0) {
+            showAlert("warning", "Please enter a valid total price greater than ₹0.");
+            return;
+        }
+        setConfirmPriceModalOpen(true);
+    };
+
+    const handleConfirmLockTotalAmount = async () => {
+        const totalVal = Math.round((Number(totalAmountInput) || 0) * 100) / 100;
+        if (totalVal <= 0) {
+            setConfirmPriceModalOpen(false);
+            return;
+        }
+        setConfirmPriceModalOpen(false);
+        await savePricingPayload(
+            { total_amount: totalVal },
+            `Total price locked at ₹${totalVal.toLocaleString("en-IN")}`
+        );
+    };
+
+    const handleSavePartialAmount = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const addVal = Math.round((Number(partialPaidInput) || 0) * 100) / 100;
+        if (addVal <= 0) {
+            showAlert("warning", "Enter the payment amount received.");
+            return;
+        }
+        const totalNum = Number(submission?.total_amount || 0);
+        const alreadyPaid = Number(submission?.paid_amount || 0);
+        const newPaidTotal = alreadyPaid + addVal;
+
+        await savePricingPayload(
+            {
+                add_paid_amount: addVal,
+                payment_status: "Partial",
+            },
+            totalNum > 0 && newPaidTotal >= totalNum
+                ? "Full amount reached — Marked Paid & Receipt generated!"
+                : `Applied ₹${addVal.toLocaleString("en-IN")} payment`
+        );
+    };
+
+    const handleSaveHandover = async (nextStatus?: string) => {
+        if (!submission) return;
+        const targetStatus = nextStatus || githubHandoverStatus;
+        setSavingHandover(true);
+        try {
+            const res = await fetch(`/api/admin/submissions/${submission.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    github_repo_url: githubRepoUrl,
+                    github_handover_status: targetStatus,
+                }),
+            });
+            const data = await res.json();
+            if (data?.success) {
+                setSubmission(data.data);
+                setGithubRepoUrl(data.data.github_repo_url || "");
+                setGithubHandoverStatus(data.data.github_handover_status || targetStatus);
+                showAlert("success", "GitHub repository handover updated.");
+            } else {
+                showAlert("error", data?.error || "Failed to update handover");
+            }
+        } catch {
+            showAlert("error", "Network error updating handover");
+        } finally {
+            setSavingHandover(false);
         }
     };
 
@@ -609,7 +746,7 @@ export default function SubmissionDetailPage() {
                             <p className="text-sm text-zinc-400 truncate">{submission.email}</p>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <InfoField icon={User} label="Full Name">
                             <p className="text-sm font-medium">{submission.name}</p>
                         </InfoField>
@@ -634,6 +771,21 @@ export default function SubmissionDetailPage() {
                                 </a>
                             ) : (
                                 <p className="text-sm font-medium text-zinc-500">Not provided</p>
+                            )}
+                        </InfoField>
+                        <InfoField icon={Github} label="GitHub ID (Handover)">
+                            {submission.github_username ? (
+                                <a
+                                    href={`https://github.com/${submission.github_username}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-sm font-mono font-medium text-indigo-300 hover:text-indigo-200 hover:underline inline-flex items-center gap-1.5"
+                                >
+                                    @{submission.github_username}
+                                    <ExternalLink className="w-3 h-3" />
+                                </a>
+                            ) : (
+                                <p className="text-xs font-medium text-amber-300/80">Awaiting student submission</p>
                             )}
                         </InfoField>
                     </div>
@@ -674,12 +826,211 @@ export default function SubmissionDetailPage() {
                             />
                         </InfoField>
                         <InfoField icon={CreditCard} label="Payment Status">
-                            <PaymentSelector
-                                currentPayment={submission.payment_status || "Pending"}
-                                onSelect={handlePaymentChange}
-                                disabled={updating}
-                            />
+                            <div className="space-y-3">
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <PaymentSelector
+                                        currentPayment={submission.payment_status || "Pending"}
+                                        onSelect={handlePaymentChange}
+                                        disabled={updating || savingPayment}
+                                    />
+                                    {String(submission.payment_status || "").toLowerCase() === "paid" && submission.receipt_number && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setReceiptOpen(true)}
+                                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 cursor-pointer transition-colors"
+                                        >
+                                            <Receipt className="w-3.5 h-3.5" />
+                                            View / Print Receipt
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </InfoField>
+                    </div>
+
+                    {/* ─ Pricing, Partial Deduction & Receipt Bar ─ */}
+                    {(() => {
+                        const totalNum = Number(submission.total_amount || 0);
+                        const paidNum = Number(submission.paid_amount || 0);
+                        const balanceNum = Math.max(0, totalNum - paidNum);
+                        const isPriceLocked = totalNum > 0;
+                        const isPartialMode =
+                            showPartialInput || String(submission.payment_status || "").toLowerCase() === "partial";
+
+                        return (
+                            <div className="mt-5 pt-5 border-t border-white/[0.06] space-y-4">
+                                {/* Show Total Price input ONLY until set & locked; Show Partial input when Partial mode */}
+                                {(!isPriceLocked || isPartialMode) && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                                        {!isPriceLocked && (
+                                            <form
+                                                onSubmit={handleSaveTotalAmount}
+                                                className="bg-black/45 rounded-xl p-4 border border-white/[0.06] space-y-2.5 min-w-0"
+                                            >
+                                                <label className="text-[10px] font-mono font-semibold text-zinc-500 uppercase tracking-[0.16em] flex items-center gap-1.5">
+                                                    <IndianRupee className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                                                    Set Agreed Total Price (₹)
+                                                </label>
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <input
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        pattern="[0-9]*"
+                                                        value={totalAmountInput}
+                                                        onChange={(e) => setTotalAmountInput(e.target.value.replace(/[^\d]/g, ""))}
+                                                        placeholder="e.g. 6000"
+                                                        className="w-full min-w-0 flex-1 h-10 px-3.5 rounded-xl bg-black/60 border border-white/[0.1] text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-indigo-400/60"
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={savingPayment}
+                                                        className="h-10 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-xs font-semibold text-indigo-200 cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
+                                                    >
+                                                        Save Price
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        )}
+
+                                        {isPartialMode && (
+                                            <form
+                                                onSubmit={handleSavePartialAmount}
+                                                className={`bg-indigo-500/[0.06] rounded-xl p-4 border border-indigo-400/25 space-y-2.5 min-w-0 ${
+                                                    isPriceLocked ? "md:col-span-2" : ""
+                                                }`}
+                                            >
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <label className="text-[10px] font-mono font-semibold text-indigo-300 uppercase tracking-[0.16em]">
+                                                        Add Partial Payment Received (₹)
+                                                    </label>
+                                                    {isPriceLocked && (
+                                                        <span className="text-[11px] font-mono text-zinc-400">
+                                                            Remaining: <strong className="text-amber-300">₹{balanceNum.toLocaleString("en-IN")}</strong>
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <input
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        pattern="[0-9]*"
+                                                        value={partialPaidInput}
+                                                        onChange={(e) => setPartialPaidInput(e.target.value.replace(/[^\d]/g, ""))}
+                                                        placeholder="Enter payment received (e.g. 3500)"
+                                                        className="w-full min-w-0 flex-1 h-10 px-3.5 rounded-xl bg-black/60 border border-indigo-400/30 text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-indigo-400"
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={savingPayment}
+                                                        className="h-10 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-semibold text-white cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
+                                                    >
+                                                        {savingPayment ? "Saving..." : "Apply"}
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        )}
+                                    </div>
+                                )}
+
+                                {/* Live Balance Summary Bar */}
+                                <div className="bg-black/45 rounded-xl p-4 border border-white/[0.06] grid grid-cols-3 gap-4 items-center">
+                                    <div>
+                                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                                            Total
+                                            {isPriceLocked && (
+                                                <span className="px-1.5 py-0.2 rounded bg-white/[0.06] border border-white/[0.08] text-[9px] text-zinc-400">
+                                                    Locked
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="text-sm sm:text-base font-mono font-bold text-white mt-0.5 block">
+                                            ₹{totalNum.toLocaleString("en-IN")}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Paid</span>
+                                        <span className="text-sm sm:text-base font-mono font-bold text-emerald-400 mt-0.5 block">
+                                            ₹{paidNum.toLocaleString("en-IN")}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">Balance Due</span>
+                                        <span className={`text-sm sm:text-base font-mono font-bold mt-0.5 block ${balanceNum === 0 && totalNum > 0 ? "text-emerald-400" : "text-amber-300"}`}>
+                                            ₹{balanceNum.toLocaleString("en-IN")}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()}
+
+                    {/* ─ GitHub Repository Handover Controls ─ */}
+                    <div className="mt-5 pt-5 border-t border-white/[0.06] space-y-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-mono font-semibold text-zinc-400 uppercase tracking-[0.16em] flex items-center gap-1.5">
+                                <Github className="w-3.5 h-3.5 text-indigo-400" />
+                                GitHub Repository Handover
+                            </span>
+                            {submission.github_username ? (
+                                <span className="text-xs font-mono text-indigo-300">
+                                    Student GitHub: <strong>@{submission.github_username}</strong>
+                                </span>
+                            ) : (
+                                <span className="text-xs text-amber-300/80">Waiting for student GitHub ID</span>
+                            )}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                            <input
+                                type="url"
+                                value={githubRepoUrl}
+                                onChange={(e) => setGithubRepoUrl(e.target.value)}
+                                placeholder="https://github.com/Immortal4728/student-project-repo"
+                                className="w-full min-w-0 flex-1 h-10 px-3.5 rounded-xl bg-black/50 border border-white/[0.08] text-xs sm:text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-indigo-400/50"
+                            />
+                            <button
+                                type="button"
+                                disabled={savingHandover}
+                                onClick={() => handleSaveHandover()}
+                                className="h-10 px-5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-xs font-semibold text-white cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
+                            >
+                                {savingHandover ? "Saving..." : "Save Repo"}
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+                                Handover Status
+                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {[
+                                    { key: "pending", label: "Pending" },
+                                    { key: "sent", label: "Transfer Sent" },
+                                    { key: "accepted", label: "Accepted" },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() => {
+                                            setGithubHandoverStatus(opt.key);
+                                            handleSaveHandover(opt.key);
+                                        }}
+                                        disabled={savingHandover}
+                                        className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap ${
+                                            githubHandoverStatus === opt.key
+                                                ? opt.key === "accepted"
+                                                    ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-300"
+                                                    : opt.key === "sent"
+                                                    ? "bg-indigo-500/20 border-indigo-400/40 text-indigo-200"
+                                                    : "bg-amber-500/15 border-amber-400/35 text-amber-300"
+                                                : "bg-black/40 border-white/[0.07] text-zinc-400 hover:text-white"
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -837,6 +1188,48 @@ export default function SubmissionDetailPage() {
                 </section>
             )}
 
+            {/* ─── Confirm Lock Total Price Modal ─── */}
+            {confirmPriceModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+                    <div className="w-full max-w-sm bg-[#090b12]/95 border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+                        <div className="p-6 space-y-3">
+                            <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-center">
+                                <IndianRupee className="w-5 h-5 text-indigo-300" />
+                            </div>
+                            <h3 className="text-lg font-bold text-white font-[family-name:var(--font-heading)]">
+                                Confirm &amp; Lock Total Price?
+                            </h3>
+                            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                                Lock the agreed total price at{" "}
+                                <strong className="text-white font-mono">
+                                    ₹{(Number(totalAmountInput) || 0).toLocaleString("en-IN")}
+                                </strong>{" "}
+                                for <strong className="text-zinc-200">{submission.project_title || submission.name}</strong>? Once locked, this price cannot be changed and the input box will be hidden.
+                            </p>
+                        </div>
+                        <div className="px-6 py-4 bg-white/[0.02] border-t border-white/[0.06] flex justify-end gap-2.5">
+                            <button
+                                type="button"
+                                onClick={() => setConfirmPriceModalOpen(false)}
+                                disabled={savingPayment}
+                                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleConfirmLockTotalAmount}
+                                disabled={savingPayment}
+                                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                            >
+                                {savingPayment && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                                Confirm &amp; Lock
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* ─── Delete Modal ─── */}
             {deleteModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
@@ -872,6 +1265,27 @@ export default function SubmissionDetailPage() {
                     </div>
                 </div>
             )}
+
+            <PaymentReceiptModal
+                isOpen={receiptOpen}
+                onClose={() => setReceiptOpen(false)}
+                receipt={
+                    submission
+                        ? {
+                              receiptNumber:
+                                  submission.receipt_number || `RCPT-${submission.order_id || submission.id}`,
+                              orderId: submission.order_id || "",
+                              studentName: submission.name,
+                              studentEmail: submission.email,
+                              projectTitle: submission.project_title || "Project Deliverable",
+                              domain: submission.domain,
+                              totalAmount: Number(submission.total_amount || 0),
+                              paidAmount: Number(submission.paid_amount || 0),
+                              paidAt: submission.paid_at || null,
+                          }
+                        : null
+                }
+            />
 
             <div className="h-8" />
         </div>

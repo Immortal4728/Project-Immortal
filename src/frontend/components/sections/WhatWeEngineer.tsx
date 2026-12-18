@@ -124,7 +124,7 @@ export default function GrowthStory() {
                         </Badge>
                     </div>
 
-                    <h3 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5rem] font-bold tracking-[-0.02em] leading-[1.08] sm:leading-[1.05] bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent">
+                    <h3 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5rem] font-bold tracking-[-0.02em] leading-[1.18] sm:leading-[1.15] pb-2 bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent">
                         What we engineer.
                         <span className="block mt-4 md:mt-6 text-zinc-400 text-[15px] sm:text-lg lg:text-2xl font-normal leading-relaxed max-w-xl font-[family-name:var(--font-body)]">
                             Each capability is a precision instrument — not a feature list, but a craft we have refined through real projects. From microservices to seamless deployments, we build for immortal scale.

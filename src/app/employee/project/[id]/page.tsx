@@ -18,6 +18,7 @@ import {
     UploadCloud,
     ExternalLink,
     Trash2,
+    Github,
 } from "lucide-react";
 
 interface ProjectFile {
@@ -37,6 +38,9 @@ interface Project {
     domain: string;
     status: string;
     order_id: string;
+    github_username?: string;
+    github_repo_url?: string;
+    github_handover_status?: string;
     created_at: string;
     files: ProjectFile[];
 }
@@ -45,7 +49,7 @@ const DOC_SLOTS = [
     { id: "record", label: "Project Record", desc: "Final record book document" },
     { id: "ppt", label: "PPT Presentation", desc: "Project presentation slides" },
     { id: "viva", label: "Viva Questions", desc: "List of expected questions" },
-    { id: "notes", label: "Internal Notes", desc: "Additional guidance notes" },
+    { id: "notes", label: "Project ZIP", desc: "Complete source code archive (.zip)" },
 ];
 
 const DOC_TYPE_LABELS = DOC_SLOTS.reduce((acc, slot) => {
@@ -94,6 +98,9 @@ export function WorkspaceContent({ id }: { id: string }) {
     const [uploadingSlots, setUploadingSlots] = useState<Record<string, boolean>>({});
     const [deletingId, setDeletingId] = useState<string | null>(null);
     const [dragSlot, setDragSlot] = useState<string | null>(null);
+    const [repoUrlInput, setRepoUrlInput] = useState("");
+    const [handoverStatus, setHandoverStatus] = useState("pending");
+    const [savingHandover, setSavingHandover] = useState(false);
 
     const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -106,6 +113,8 @@ export function WorkspaceContent({ id }: { id: string }) {
                 const proj = data.data;
                 proj.files = proj.files || [];
                 setProject(proj);
+                setRepoUrlInput(proj.github_repo_url || "");
+                setHandoverStatus(proj.github_handover_status || "pending");
             } else if (res.status === 401) {
                 router.push("/employee/login");
             } else {
@@ -237,11 +246,48 @@ export function WorkspaceContent({ id }: { id: string }) {
                 };
             });
             setGlobalSuccess(`${DOC_TYPE_LABELS[file.document_type] || "Document"} deleted successfully.`);
-        } catch (err) {
-            console.error("Delete error:", err);
+        } catch {
             setGlobalError("Failed to delete file.");
         } finally {
             setDeletingId(null);
+        }
+    };
+
+    const handleSaveHandover = async (nextStatus?: string) => {
+        if (!project) return;
+        const targetStatus = nextStatus || handoverStatus;
+        setSavingHandover(true);
+        setGlobalError(null);
+        try {
+            const res = await fetch(`/api/employee/project/${project.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    github_repo_url: repoUrlInput,
+                    github_handover_status: targetStatus,
+                }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                setHandoverStatus(data.data.github_handover_status || targetStatus);
+                setRepoUrlInput(data.data.github_repo_url || "");
+                setProject((prev) =>
+                    prev
+                        ? {
+                              ...prev,
+                              github_repo_url: data.data.github_repo_url,
+                              github_handover_status: data.data.github_handover_status,
+                          }
+                        : prev
+                );
+                setGlobalSuccess("GitHub handover details updated.");
+            } else {
+                setGlobalError(data?.error || "Failed to update GitHub handover.");
+            }
+        } catch {
+            setGlobalError("Network error updating GitHub handover.");
+        } finally {
+            setSavingHandover(false);
         }
     };
 
@@ -395,6 +441,65 @@ export function WorkspaceContent({ id }: { id: string }) {
                                     <p className="text-zinc-200 font-medium leading-snug">
                                         {project.project_title || "—"}
                                     </p>
+                                </div>
+                                <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3 space-y-2.5">
+                                    <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block">
+                                        GitHub Handover
+                                    </span>
+                                    {project.github_username ? (
+                                        <a
+                                            href={`https://github.com/${project.github_username}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-violet-300 hover:text-violet-200 hover:underline"
+                                        >
+                                            <Github className="w-3.5 h-3.5 shrink-0" />
+                                            @{project.github_username}
+                                            <ExternalLink className="w-3 h-3 shrink-0" />
+                                        </a>
+                                    ) : (
+                                        <p className="text-xs text-amber-300/80">Awaiting student ID</p>
+                                    )}
+                                    <input
+                                        type="url"
+                                        value={repoUrlInput}
+                                        onChange={(e) => setRepoUrlInput(e.target.value)}
+                                        placeholder="Repo URL (https://github.com/...)"
+                                        className="w-full h-8 px-2.5 rounded-lg bg-black/50 border border-white/[0.08] text-[11px] font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-violet-400/50"
+                                    />
+                                    <div className="grid grid-cols-3 gap-1">
+                                        {[
+                                            { key: "pending", label: "Pending" },
+                                            { key: "sent", label: "Sent" },
+                                            { key: "accepted", label: "Done" },
+                                        ].map((st) => (
+                                            <button
+                                                key={st.key}
+                                                type="button"
+                                                disabled={savingHandover}
+                                                onClick={() => handleSaveHandover(st.key)}
+                                                className={`py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                                                    handoverStatus === st.key
+                                                        ? st.key === "accepted"
+                                                            ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-300"
+                                                            : st.key === "sent"
+                                                            ? "bg-violet-500/20 border-violet-400/40 text-violet-200"
+                                                            : "bg-amber-500/15 border-amber-400/35 text-amber-300"
+                                                        : "bg-white/[0.03] border-white/[0.06] text-zinc-400 hover:text-white"
+                                                }`}
+                                            >
+                                                {st.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        disabled={savingHandover}
+                                        onClick={() => handleSaveHandover()}
+                                        className="w-full py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/30 text-[11px] font-semibold text-violet-200 cursor-pointer disabled:opacity-50"
+                                    >
+                                        {savingHandover ? "Saving..." : "Save Repo URL"}
+                                    </button>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
