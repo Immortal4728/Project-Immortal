@@ -235,11 +235,12 @@ export default function AdminProfilePage() {
       if (res.ok) {
         setCustomers((prev) => prev.map(c => c.id === activeCustomerId ? { ...c, meeting_date: meetingDate, meeting_time: meetingTime, meeting_link: meetingLink } : c));
         setMeetingModalOpen(false);
+        showToast("Meeting scheduled successfully!", "success");
       } else {
-        alert("Failed to save meeting");
+        showToast("Failed to save meeting", "error");
       }
     } catch {
-      alert("Error saving meeting");
+      showToast("Error saving meeting", "error");
     } finally {
       setSavingMeeting(false);
     }
@@ -403,7 +404,7 @@ export default function AdminProfilePage() {
 
           {/* Profile content */}
           <div className="relative pt-8 sm:pt-12 px-0 sm:px-2">
-            <div className="bg-[#0a0a0a]/90 backdrop-blur-xl border border-white/[0.06] rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.6)] overflow-hidden">
+            <div className="bg-[#090b12]/85 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden">
               <div className="px-5 sm:px-10 py-7 sm:py-10">
                 {/* Top row: Avatar + Identity + Details */}
                 <div className="flex flex-col lg:flex-row gap-10">
@@ -553,10 +554,10 @@ export default function AdminProfilePage() {
                 return (
                   <div
                     key={c.id}
-                    className="group relative bg-[#0b0b0b]/90 backdrop-blur-sm border border-white/[0.05] rounded-2xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.3)] hover:shadow-[0_16px_56px_rgba(0,0,0,0.5)] hover:border-white/[0.12] hover:-translate-y-1.5 transition-all duration-300"
+                    className="group relative bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_18px_45px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-white/[0.16] hover:-translate-y-1 transition-all duration-300"
                   >
                     {/* Top accent line */}
-                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent opacity-40 group-hover:opacity-100 transition-opacity duration-500" />
 
                     <div className="p-6 flex flex-col items-center">
                       {/* ─ Avatar ─ */}
@@ -747,6 +748,85 @@ export default function AdminProfilePage() {
         <div className={`fixed bottom-6 right-6 z-[200] px-5 py-3 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.5)] border flex items-center gap-3 transition-all duration-300 ${toast.type === "success" ? "bg-emerald-950/90 border-emerald-500/20 text-emerald-400" : "bg-red-950/90 border-red-500/20 text-red-400"}`}>
           {toast.type === "success" ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
           <p className="text-sm font-semibold">{toast.message}</p>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════
+          MEETING SCHEDULE MODAL
+         ════════════════════════════════════════════ */}
+      {meetingModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 font-[family-name:var(--font-body)]">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            onClick={() => setMeetingModalOpen(false)}
+          />
+          <div className="relative bg-[#090b12]/95 border border-white/10 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] w-full max-w-[440px] overflow-hidden backdrop-blur-2xl">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
+              <div>
+                <h3 className="text-base font-bold text-white tracking-tight">Schedule Mentorship Meeting</h3>
+                <p className="text-xs text-zinc-500 mt-0.5">Set date, time, and meeting link for the student</p>
+              </div>
+              <button
+                onClick={() => setMeetingModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-6 py-5 space-y-4 border-b border-white/[0.06]">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    value={meetingDate}
+                    onChange={(e) => setMeetingDate(e.target.value)}
+                    className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-400/60"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+                    Time
+                  </label>
+                  <input
+                    type="time"
+                    value={meetingTime}
+                    onChange={(e) => setMeetingTime(e.target.value)}
+                    className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-400/60"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+                  Meeting Link
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://meet.google.com/..."
+                  value={meetingLink}
+                  onChange={(e) => setMeetingLink(e.target.value)}
+                  className="w-full bg-black/50 text-white border border-white/10 rounded-xl px-3.5 py-2.5 text-sm placeholder-zinc-600 outline-none focus:border-sky-400/60"
+                />
+              </div>
+            </div>
+            <div className="px-6 py-4 bg-black/40 flex items-center justify-end gap-3">
+              <button
+                onClick={() => setMeetingModalOpen(false)}
+                className="px-5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveMeeting}
+                disabled={savingMeeting}
+                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50 transition-all shadow-lg shadow-sky-500/20 flex items-center gap-2"
+              >
+                {savingMeeting ? <><Loader2 className="w-4 h-4 animate-spin" />Saving...</> : "Save Meeting"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

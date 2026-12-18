@@ -2,22 +2,22 @@
 
 import React, { useState, useEffect, useRef, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { supabase } from "@/database/supabase";
 import {
     ArrowLeft,
     FolderKanban,
     FileText,
-    Download,
     AlertCircle,
     XCircle,
     CheckCircle,
     Loader2,
-    Trash2,
-    CloudUpload,
-    File,
     Shield,
     Check,
-    X
+    X,
+    UploadCloud,
+    ExternalLink,
+    Trash2,
 } from "lucide-react";
 
 interface ProjectFile {
@@ -53,10 +53,7 @@ const DOC_TYPE_LABELS = DOC_SLOTS.reduce((acc, slot) => {
     return acc;
 }, {} as Record<string, string>);
 
-// Allowed document extensions
-const ALLOWED_EXTENSIONS = [
-    ".pdf", ".docx", ".ppt", ".pptx", ".txt", ".zip"
-];
+const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt", ".zip"];
 
 function isAllowedFile(fileName: string): boolean {
     const lower = fileName.toLowerCase();
@@ -66,25 +63,24 @@ function isAllowedFile(fileName: string): boolean {
 function getDomainColor(domain: string) {
     const d = domain?.toLowerCase() || "";
     if (d.includes("ai") || d.includes("machine"))
-        return { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.25)", text: "#a78bfa" };
+        return { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.28)", text: "#c4b5fd" };
     if (d.includes("web") || d.includes("full"))
-        return { bg: "rgba(59,130,246,0.12)", border: "rgba(59,130,246,0.25)", text: "#60a5fa" };
+        return { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.28)", text: "#7dd3fc" };
     if (d.includes("mobile") || d.includes("app"))
-        return { bg: "rgba(236,72,153,0.12)", border: "rgba(236,72,153,0.25)", text: "#f472b6" };
+        return { bg: "rgba(236,72,153,0.12)", border: "rgba(236,72,153,0.28)", text: "#f9a8d4" };
     if (d.includes("data") || d.includes("analy"))
-        return { bg: "rgba(14,165,233,0.12)", border: "rgba(14,165,233,0.25)", text: "#38bdf8" };
-    return { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.25)", text: "#a78bfa" };
+        return { bg: "rgba(14,165,233,0.12)", border: "rgba(14,165,233,0.28)", text: "#38bdf8" };
+    return { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.28)", text: "#c4b5fd" };
 }
 
 function getStatusColor(status: string) {
     const s = status?.toLowerCase() || "";
-    if (s === "approved") return { bg: "rgba(34,197,94,0.1)", border: "rgba(34,197,94,0.2)", text: "#4ade80" };
-    if (s === "in_progress" || s === "in progress") return { bg: "rgba(59,130,246,0.1)", border: "rgba(59,130,246,0.2)", text: "#60a5fa" };
-    if (s === "completed") return { bg: "rgba(139,92,246,0.1)", border: "rgba(139,92,246,0.2)", text: "#a78bfa" };
-    return { bg: "rgba(161,161,170,0.1)", border: "rgba(161,161,170,0.2)", text: "#a1a1aa" };
+    if (s === "approved") return { bg: "rgba(16,185,129,0.12)", border: "rgba(16,185,129,0.28)", text: "#34d399" };
+    if (s === "in_progress" || s === "in progress") return { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.28)", text: "#38bdf8" };
+    if (s === "completed") return { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.28)", text: "#a78bfa" };
+    return { bg: "rgba(161,161,170,0.1)", border: "rgba(161,161,170,0.25)", text: "#a1a1aa" };
 }
 
-// Exported for reuse in modals (e.g., admin profile Documents modal)
 export function WorkspaceContent({ id }: { id: string }) {
     const router = useRouter();
 
@@ -92,13 +88,12 @@ export function WorkspaceContent({ id }: { id: string }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // Global messaging
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [globalSuccess, setGlobalSuccess] = useState<string | null>(null);
 
-    // Track active upload and delete per slot
     const [uploadingSlots, setUploadingSlots] = useState<Record<string, boolean>>({});
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    const [dragSlot, setDragSlot] = useState<string | null>(null);
 
     const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -109,7 +104,6 @@ export function WorkspaceContent({ id }: { id: string }) {
 
             if (data.success) {
                 const proj = data.data;
-                // /api/employee/project/[id] already returns proj.files from PostgreSQL
                 proj.files = proj.files || [];
                 setProject(proj);
             } else if (res.status === 401) {
@@ -129,7 +123,6 @@ export function WorkspaceContent({ id }: { id: string }) {
         fetchProject();
     }, [fetchProject]);
 
-    // Clear messages automatically
     useEffect(() => {
         if (globalSuccess) {
             const t = setTimeout(() => setGlobalSuccess(null), 4000);
@@ -201,14 +194,12 @@ export function WorkspaceContent({ id }: { id: string }) {
 
             setGlobalSuccess(`${DOC_TYPE_LABELS[docType]} uploaded successfully!`);
             await fetchProject();
-        } catch (err: any) {
-            console.error("=== Upload Process Failed ===");
-            console.error("Error details:", err);
-            const errMsg = err?.message || JSON.stringify(err);
+        } catch (err: unknown) {
+            console.error("=== Upload Process Failed ===", err);
+            const errMsg = err instanceof Error ? err.message : String(err);
             setGlobalError(errMsg || "An error occurred during upload.");
         } finally {
             setUploadingSlots((prev) => ({ ...prev, [docType]: false }));
-            // Reset the specific file input
             if (fileInputRefs.current[docType]) {
                 fileInputRefs.current[docType]!.value = "";
             }
@@ -236,12 +227,13 @@ export function WorkspaceContent({ id }: { id: string }) {
                 throw new Error(data.error || "Failed to delete file.");
             }
 
-            // Remove from local state immediately to reflect UI update
             setProject((prev) => {
                 if (!prev) return prev;
                 return {
                     ...prev,
-                    files: prev.files.filter((f) => !(f.project_id === file.project_id && f.document_type === file.document_type)),
+                    files: prev.files.filter(
+                        (f) => !(f.project_id === file.project_id && f.document_type === file.document_type)
+                    ),
                 };
             });
             setGlobalSuccess(`${DOC_TYPE_LABELS[file.document_type] || "Document"} deleted successfully.`);
@@ -267,13 +259,13 @@ export function WorkspaceContent({ id }: { id: string }) {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+            <div className="min-h-screen bg-[#05060b] flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <div className="relative w-10 h-10">
                         <div className="absolute inset-0 rounded-full border-2 border-violet-500/20" />
                         <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-violet-400 animate-spin" />
                     </div>
-                    <p className="text-zinc-500 font-medium text-sm font-[family-name:var(--font-body)]">
+                    <p className="text-zinc-400 font-medium text-sm font-[family-name:var(--font-body)]">
                         Loading workspace...
                     </p>
                 </div>
@@ -283,13 +275,13 @@ export function WorkspaceContent({ id }: { id: string }) {
 
     if (error || !project) {
         return (
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
-                <div className="max-w-md w-full bg-white/[0.03] backdrop-blur-md border border-white/[0.06] rounded-2xl p-8 text-center space-y-4">
+            <div className="min-h-screen bg-[#05060b] flex items-center justify-center p-6">
+                <div className="max-w-md w-full bg-[#090b12]/85 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-8 text-center space-y-4">
                     <XCircle className="w-10 h-10 text-rose-500 mx-auto" />
                     <p className="text-rose-400 font-semibold text-sm">{error || "Project not found"}</p>
                     <button
                         onClick={() => router.push("/employee/dashboard")}
-                        className="text-violet-400 hover:text-violet-300 hover:underline text-sm transition-colors font-[family-name:var(--font-body)]"
+                        className="text-violet-400 hover:text-violet-300 hover:underline text-sm transition-colors font-[family-name:var(--font-body)] cursor-pointer"
                     >
                         Return to Dashboard
                     </button>
@@ -301,7 +293,6 @@ export function WorkspaceContent({ id }: { id: string }) {
     const domainColor = getDomainColor(project.domain);
     const statusColor = getStatusColor(project.status);
 
-    // Group files by type, taking the most recent one if multiple (API returns DESC)
     const filesByType = project.files.reduce((acc, file) => {
         if (!acc[file.document_type]) {
             acc[file.document_type] = file;
@@ -309,144 +300,162 @@ export function WorkspaceContent({ id }: { id: string }) {
         return acc;
     }, {} as Record<string, ProjectFile>);
 
+    const uploadedCount = DOC_SLOTS.filter((s) => Boolean(filesByType[s.id])).length;
+
     return (
-        <div className="min-h-screen bg-[#050505] text-white font-[family-name:var(--font-heading)]">
-            {/* Ambient background glow */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute top-[-15%] right-[5%] w-[500px] h-[500px] rounded-full bg-violet-600/[0.04] blur-[120px]" />
-                <div className="absolute bottom-[-15%] left-[10%] w-[400px] h-[400px] rounded-full bg-purple-600/[0.03] blur-[100px]" />
+        <div className="min-h-screen bg-[#05060b] text-white font-[family-name:var(--font-heading)] relative overflow-x-hidden selection:bg-violet-400/25">
+            {/* Ambient Background Depth */}
+            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+                <div className="absolute -top-24 right-[8%] w-[520px] h-[380px] rounded-full bg-violet-500/[0.08] blur-[140px]" />
+                <div className="absolute -bottom-24 left-[8%] w-[460px] h-[360px] rounded-full bg-indigo-500/[0.06] blur-[140px]" />
             </div>
 
-            <div className="relative w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10 space-y-6 md:space-y-8">
-                {/* Back Button */}
-                <button
-                    onClick={() => router.push("/employee/dashboard")}
-                    className="group flex items-center gap-2 text-zinc-500 hover:text-white transition-all duration-300 text-sm font-semibold font-[family-name:var(--font-body)]"
-                >
-                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
-                    Back to Dashboard
-                </button>
+            <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="relative z-10 w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 lg:p-12 space-y-6 md:space-y-8"
+            >
+                {/* Top Breadcrumb Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                        onClick={() => router.push("/employee/dashboard")}
+                        className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-all text-xs font-mono uppercase tracking-wider cursor-pointer"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                        <span>Back to Dashboard</span>
+                    </button>
 
-                {/* Page Title */}
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(139,92,246,0.6)]" />
-                        <p className="text-[11px] font-semibold text-violet-400/80 tracking-[0.2em] uppercase font-[family-name:var(--font-body)]">
-                            Documentation Workspace
-                        </p>
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/25 text-[11px] font-mono text-violet-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
+                        <span>
+                            {uploadedCount} / {DOC_SLOTS.length} Deliverables Uploaded
+                        </span>
                     </div>
-                    <h1 className="text-2xl md:text-[28px] font-bold tracking-tight">
-                        {project.project_title || "Untitled Project"}
-                    </h1>
+                </div>
+
+                {/* Editorial Header */}
+                <div className="flex items-start gap-3.5 pb-6 border-b border-white/[0.06]">
+                    <div className="w-1 h-11 rounded-full bg-gradient-to-b from-violet-400 to-indigo-500 mt-0.5 shrink-0" />
+                    <div className="space-y-1 min-w-0">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-violet-400/85 block">
+                            Documentation Workspace
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white break-words">
+                            {project.project_title || "Untitled Project"}
+                        </h1>
+                    </div>
                 </div>
 
                 {/* Global Messages */}
                 {globalError && (
-                    <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center gap-3 backdrop-blur-sm animate-element">
+                    <div className="p-4 bg-rose-500/10 border border-rose-500/25 rounded-2xl flex items-center gap-3 backdrop-blur-md">
                         <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
-                        <span className="text-rose-400 text-sm font-medium font-[family-name:var(--font-body)]">
+                        <span className="text-rose-300 text-sm font-medium font-[family-name:var(--font-body)]">
                             {globalError}
                         </span>
                     </div>
                 )}
                 {globalSuccess && (
-                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-3 backdrop-blur-sm animate-element">
+                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl flex items-center gap-3 backdrop-blur-md">
                         <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
-                        <span className="text-emerald-400 text-sm font-medium font-[family-name:var(--font-body)]">
+                        <span className="text-emerald-300 text-sm font-medium font-[family-name:var(--font-body)]">
                             {globalSuccess}
                         </span>
                     </div>
                 )}
 
-                {/* Layout */}
+                {/* Main Split Layout */}
                 <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-                    {/* LEFT PANEL — Project Info (Simplified) */}
-                    <div className="lg:w-[280px] shrink-0 space-y-6">
-                        <div
-                            className="rounded-2xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-md p-5"
-                            style={{
-                                animation: "fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-                                opacity: 0,
-                            }}
-                        >
-                            <div className="flex items-center gap-3 mb-5 pb-3 border-b border-white/[0.06]">
-                                <FolderKanban className="w-4 h-4 text-violet-400" />
-                                <h2 className="text-sm font-bold text-white uppercase tracking-wider">Project Info</h2>
+                    {/* LEFT PANEL — Frosted Project Info */}
+                    <div className="lg:w-[300px] shrink-0 space-y-4">
+                        <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090b12]/80 backdrop-blur-xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/45 to-transparent" />
+
+                            <div className="flex items-center gap-2.5 mb-5 pb-3.5 border-b border-white/[0.06]">
+                                <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+                                    <FolderKanban className="w-4 h-4 text-violet-400" />
+                                </div>
+                                <h2 className="text-xs font-mono font-bold text-white uppercase tracking-[0.16em]">
+                                    Project Info
+                                </h2>
                             </div>
 
-                            <div className="space-y-4 font-[family-name:var(--font-body)] text-sm">
-                                <div>
-                                    <span className="text-zinc-600 uppercase text-[9px] font-bold tracking-[0.15em] block mb-1">
+                            <div className="space-y-3 font-[family-name:var(--font-body)] text-sm">
+                                <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
+                                    <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block mb-1">
                                         Student Name
                                     </span>
-                                    <p className="text-zinc-200 font-medium">{project.name}</p>
+                                    <p className="text-white font-medium">{project.name}</p>
                                 </div>
-                                <div>
-                                    <span className="text-zinc-600 uppercase text-[9px] font-bold tracking-[0.15em] block mb-1">
+                                <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
+                                    <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block mb-1">
                                         Project Title
                                     </span>
-                                    <p className="text-zinc-300 font-medium leading-snug">
+                                    <p className="text-zinc-200 font-medium leading-snug">
                                         {project.project_title || "—"}
                                     </p>
                                 </div>
-                                <div>
-                                    <span className="text-zinc-600 uppercase text-[9px] font-bold tracking-[0.15em] block mb-1.5">
-                                        Domain
-                                    </span>
-                                    <span
-                                        className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold"
-                                        style={{
-                                            background: domainColor.bg,
-                                            border: `1px solid ${domainColor.border}`,
-                                            color: domainColor.text,
-                                        }}
-                                    >
-                                        {project.domain || "—"}
-                                    </span>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
+                                        <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block mb-1.5">
+                                            Domain
+                                        </span>
+                                        <span
+                                            className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold truncate max-w-full"
+                                            style={{
+                                                background: domainColor.bg,
+                                                border: `1px solid ${domainColor.border}`,
+                                                color: domainColor.text,
+                                            }}
+                                        >
+                                            {project.domain || "—"}
+                                        </span>
+                                    </div>
+                                    <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
+                                        <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block mb-1.5">
+                                            Status
+                                        </span>
+                                        <span
+                                            className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold capitalize"
+                                            style={{
+                                                background: statusColor.bg,
+                                                border: `1px solid ${statusColor.border}`,
+                                                color: statusColor.text,
+                                            }}
+                                        >
+                                            {project.status}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div>
-                                    <span className="text-zinc-600 uppercase text-[9px] font-bold tracking-[0.15em] block mb-1.5">
-                                        Status
-                                    </span>
-                                    <span
-                                        className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold capitalize"
-                                        style={{
-                                            background: statusColor.bg,
-                                            border: `1px solid ${statusColor.border}`,
-                                            color: statusColor.text,
-                                        }}
-                                    >
-                                        {project.status}
-                                    </span>
-                                </div>
-                                <div className="pt-2 border-t border-white/[0.04]">
-                                    <span className="text-zinc-600 uppercase text-[9px] font-bold tracking-[0.15em] block mb-1">
+                                <div className="rounded-xl bg-black/45 border border-white/[0.06] p-3">
+                                    <span className="text-zinc-500 font-mono uppercase text-[9px] font-bold tracking-[0.16em] block mb-1">
                                         Order ID
                                     </span>
-                                    <span className="font-mono text-zinc-500 text-xs text-opacity-80">
-                                        {project.order_id}
-                                    </span>
+                                    <span className="font-mono text-zinc-300 text-xs">{project.order_id}</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Source code validation hint */}
-                        <div className="p-4 rounded-xl border border-white/[0.04] bg-white/[0.01] flex items-start gap-3">
-                            <Shield className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
-                            <p className="text-[11px] text-zinc-500 leading-relaxed font-[family-name:var(--font-body)]">
-                                You are restricted strictly to documentation. Uploading source code (.js, .py, .java, etc.) will be automatically blocked by the system.
+                        {/* Guardrail Card */}
+                        <div className="p-4 rounded-2xl border border-white/[0.08] bg-[#090b12]/70 backdrop-blur-xl flex items-start gap-3">
+                            <Shield className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+                            <p className="text-[11px] text-zinc-400 leading-relaxed font-[family-name:var(--font-body)]">
+                                You are restricted strictly to documentation (.pdf, .docx, .ppt, .pptx, .txt, .zip up to 20MB). Source code files will be automatically blocked.
                             </p>
                         </div>
                     </div>
 
-                    {/* RIGHT PANEL — Document List */}
-                    <div className="flex-1">
-                        {/* Hidden file inputs (shared by mobile cards & desktop table) */}
+                    {/* RIGHT PANEL — Frosted Document Slots (Supports Drag & Drop) */}
+                    <div className="flex-1 space-y-4">
+                        {/* Hidden file inputs */}
                         {DOC_SLOTS.map((slot) => (
                             <input
                                 key={slot.id}
                                 type="file"
-                                ref={(el) => { fileInputRefs.current[slot.id] = el; }}
+                                ref={(el) => {
+                                    fileInputRefs.current[slot.id] = el;
+                                }}
                                 className="hidden"
                                 onChange={(e) => {
                                     const selected = e.target.files?.[0];
@@ -455,32 +464,35 @@ export function WorkspaceContent({ id }: { id: string }) {
                             />
                         ))}
 
-                        {/* ─── Mobile Card Layout (below md) ─── */}
-                        <div className="md:hidden space-y-3">
+                        {/* Mobile Card Layout */}
+                        <div className="md:hidden space-y-3 font-[family-name:var(--font-body)]">
                             {DOC_SLOTS.map((slot) => {
                                 const file = filesByType[slot.id];
                                 const isUploading = uploadingSlots[slot.id];
                                 const isDeleting = deletingId === file?.id;
 
                                 return (
-                                    <div key={slot.id} className="bg-white/[0.02] border border-white/[0.06] rounded-xl p-4 space-y-3">
+                                    <div
+                                        key={slot.id}
+                                        className="bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 space-y-3"
+                                    >
                                         <div className="flex items-center justify-between gap-3">
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center shrink-0">
+                                                <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
                                                     <FileText className="w-4 h-4 text-violet-400" />
                                                 </div>
                                                 <div className="min-w-0">
                                                     <p className="text-[13px] font-bold text-white truncate">{slot.label}</p>
-                                                    <p className="text-[11px] text-zinc-500 font-[family-name:var(--font-body)]">{slot.desc}</p>
+                                                    <p className="text-[11px] text-zinc-500">{slot.desc}</p>
                                                 </div>
                                             </div>
                                             {file ? (
-                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md uppercase tracking-wider shrink-0">
-                                                    <Check className="w-3 h-3" />
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full uppercase shrink-0">
+                                                    <Check className="w-3 h-3" /> Ready
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-zinc-500 bg-white/[0.04] border border-white/[0.05] px-2 py-1 rounded-md uppercase tracking-wider shrink-0">
-                                                    <X className="w-3 h-3" />
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full uppercase shrink-0">
+                                                    <X className="w-3 h-3" /> Empty
                                                 </span>
                                             )}
                                         </div>
@@ -491,33 +503,33 @@ export function WorkspaceContent({ id }: { id: string }) {
                                                 <span className="text-xs font-medium">Uploading...</span>
                                             </div>
                                         ) : file ? (
-                                            <div className="py-1">
-                                                <p className="text-[13px] text-zinc-200 font-medium truncate">{file.file_name}</p>
-                                                <p className="text-[10px] text-zinc-500 font-[family-name:var(--font-body)] mt-0.5">{formatDate(file.uploaded_at)}</p>
+                                            <div className="rounded-xl bg-black/40 border border-white/[0.05] px-3 py-2">
+                                                <p className="text-xs text-zinc-200 font-medium truncate">{file.file_name}</p>
+                                                <p className="text-[10px] font-mono text-zinc-500 mt-0.5">{formatDate(file.uploaded_at)}</p>
                                             </div>
                                         ) : null}
 
-                                        <div className="flex items-center gap-2 pt-2 border-t border-white/[0.04]">
+                                        <div className="flex items-center gap-2 pt-1">
                                             {file ? (
                                                 <>
                                                     <a
                                                         href={file.file_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] transition-colors border border-white/[0.06]"
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-xl text-zinc-200 bg-white/[0.05] hover:bg-white/[0.1] transition-colors border border-white/[0.08]"
                                                     >
                                                         Open
                                                     </a>
                                                     <button
                                                         onClick={() => fileInputRefs.current[slot.id]?.click()}
-                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-violet-400 bg-violet-500/10 hover:bg-violet-500/20 transition-colors border border-violet-500/20"
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-xl text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 transition-colors border border-violet-500/25 cursor-pointer"
                                                         disabled={isUploading || isDeleting}
                                                     >
                                                         Replace
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(file)}
-                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition-colors border border-rose-500/20 flex items-center justify-center"
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-xl text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition-colors border border-rose-500/25 flex items-center justify-center cursor-pointer"
                                                         disabled={isUploading || isDeleting}
                                                     >
                                                         {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Delete"}
@@ -526,10 +538,11 @@ export function WorkspaceContent({ id }: { id: string }) {
                                             ) : (
                                                 <button
                                                     onClick={() => fileInputRefs.current[slot.id]?.click()}
-                                                    className="w-full text-[11px] font-bold text-violet-400 hover:text-violet-300 py-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 hover:bg-violet-500/20 hover:border-violet-500/30 transition-all font-[family-name:var(--font-body)] uppercase tracking-wider"
+                                                    className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-violet-200 py-2.5 rounded-xl bg-violet-500/15 border border-violet-400/30 hover:bg-violet-500/25 transition-all cursor-pointer"
                                                     disabled={isUploading}
                                                 >
-                                                    Upload
+                                                    <UploadCloud className="w-3.5 h-3.5" />
+                                                    <span>Upload File</span>
                                                 </button>
                                             )}
                                         </div>
@@ -538,17 +551,12 @@ export function WorkspaceContent({ id }: { id: string }) {
                             })}
                         </div>
 
-                        {/* ─── Desktop Table (md and above) ─── */}
-                        <div className="hidden md:block bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur-md"
-                            style={{
-                                animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-                                animationDelay: "100ms",
-                                opacity: 0,
-                            }}
-                        >
+                        {/* Desktop Frosted Glass Table */}
+                        <div className="hidden md:block relative overflow-hidden bg-[#090b12]/80 border border-white/[0.08] rounded-2xl backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/45 to-transparent" />
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm whitespace-nowrap">
-                                    <thead className="bg-white/[0.02] border-b border-white/[0.06] text-zinc-500 text-[10px] uppercase tracking-widest font-semibold font-[family-name:var(--font-body)]">
+                                    <thead className="bg-white/[0.02] border-b border-white/[0.06] text-zinc-500 text-[10px] font-mono uppercase tracking-[0.16em] font-semibold">
                                         <tr>
                                             <th className="px-6 py-4">Document Type</th>
                                             <th className="px-6 py-4">Status</th>
@@ -556,23 +564,40 @@ export function WorkspaceContent({ id }: { id: string }) {
                                             <th className="px-6 py-4 text-right">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-white/[0.04]">
-                                        {DOC_SLOTS.map((slot, index) => {
+                                    <tbody className="divide-y divide-white/[0.05] font-[family-name:var(--font-body)]">
+                                        {DOC_SLOTS.map((slot) => {
                                             const file = filesByType[slot.id];
                                             const isUploading = uploadingSlots[slot.id];
                                             const isDeleting = deletingId === file?.id;
+                                            const isDragOver = dragSlot === slot.id;
 
                                             return (
-                                                <tr key={slot.id} className="hover:bg-white/[0.02] transition-colors group">
+                                                <tr
+                                                    key={slot.id}
+                                                    onDragOver={(e) => {
+                                                        e.preventDefault();
+                                                        setDragSlot(slot.id);
+                                                    }}
+                                                    onDragLeave={() => setDragSlot((prev) => (prev === slot.id ? null : prev))}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        setDragSlot(null);
+                                                        const dropped = e.dataTransfer.files?.[0];
+                                                        if (dropped && !isUploading) handleUploadFile(dropped, slot.id);
+                                                    }}
+                                                    className={`transition-colors group ${
+                                                        isDragOver ? "bg-violet-500/15" : "hover:bg-white/[0.025]"
+                                                    }`}
+                                                >
                                                     {/* Document Type */}
                                                     <td className="px-6 py-4">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center shrink-0">
+                                                        <div className="flex items-center gap-3.5">
+                                                            <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
                                                                 <FileText className="w-4 h-4 text-violet-400" />
                                                             </div>
                                                             <div>
-                                                                <p className="text-[13px] font-bold text-white mb-0.5">{slot.label}</p>
-                                                                <p className="text-[11px] text-zinc-500 font-[family-name:var(--font-body)]">{slot.desc}</p>
+                                                                <p className="text-sm font-semibold text-white">{slot.label}</p>
+                                                                <p className="text-xs text-zinc-500">{slot.desc}</p>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -580,18 +605,20 @@ export function WorkspaceContent({ id }: { id: string }) {
                                                     {/* Status Badge */}
                                                     <td className="px-6 py-4">
                                                         {file ? (
-                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded-md uppercase tracking-wider">
-                                                                Uploaded <Check className="w-3 h-3" />
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full uppercase tracking-wider">
+                                                                <Check className="w-3 h-3" />
+                                                                Uploaded
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-zinc-500 bg-white/[0.04] border border-white/[0.05] px-2.5 py-1.5 rounded-md uppercase tracking-wider">
-                                                                Not Uploaded <X className="w-3 h-3" />
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-3 py-1 rounded-full uppercase tracking-wider">
+                                                                <X className="w-3 h-3" />
+                                                                Pending
                                                             </span>
                                                         )}
                                                     </td>
 
                                                     {/* File Name */}
-                                                    <td className="px-6 py-4 max-w-[200px] truncate">
+                                                    <td className="px-6 py-4 max-w-[220px] truncate">
                                                         {isUploading ? (
                                                             <div className="flex items-center gap-2 text-violet-400">
                                                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -599,13 +626,15 @@ export function WorkspaceContent({ id }: { id: string }) {
                                                             </div>
                                                         ) : file ? (
                                                             <div className="flex flex-col">
-                                                                <span className="text-[13px] text-zinc-200 font-medium truncate">{file.file_name}</span>
-                                                                <span className="text-[10px] text-zinc-500 font-[family-name:var(--font-body)] mt-0.5">
+                                                                <span className="text-[13px] text-zinc-200 font-medium truncate" title={file.file_name}>
+                                                                    {file.file_name}
+                                                                </span>
+                                                                <span className="text-[11px] font-mono text-zinc-500 mt-0.5">
                                                                     {formatDate(file.uploaded_at)}
                                                                 </span>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-zinc-600 font-medium text-sm">—</span>
+                                                            <span className="text-zinc-600 text-xs font-mono">Drop file or click Upload</span>
                                                         )}
                                                     </td>
 
@@ -618,31 +647,41 @@ export function WorkspaceContent({ id }: { id: string }) {
                                                                         href={file.file_url}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="text-xs font-semibold px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors border border-transparent hover:border-white/[0.08]"
+                                                                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] transition-colors border border-white/[0.08]"
                                                                     >
+                                                                        <ExternalLink className="w-3 h-3" />
                                                                         Open
                                                                     </a>
                                                                     <button
                                                                         onClick={() => fileInputRefs.current[slot.id]?.click()}
-                                                                        className="text-xs font-semibold px-3 py-1.5 rounded-lg text-zinc-400 hover:text-violet-400 hover:bg-violet-500/10 transition-colors border border-transparent hover:border-violet-500/20"
+                                                                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-violet-300 hover:text-white bg-violet-500/10 hover:bg-violet-500/20 transition-colors border border-violet-500/25 cursor-pointer"
                                                                         disabled={isUploading || isDeleting}
                                                                     >
+                                                                        <UploadCloud className="w-3 h-3" />
                                                                         Replace
                                                                     </button>
                                                                     <button
                                                                         onClick={() => handleDelete(file)}
-                                                                        className="text-xs font-semibold px-3 py-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors border border-transparent hover:border-rose-500/20 flex items-center justify-center min-w-[60px]"
+                                                                        className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 transition-colors border border-rose-500/20 min-w-[74px] cursor-pointer"
                                                                         disabled={isUploading || isDeleting}
                                                                     >
-                                                                        {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Delete"}
+                                                                        {isDeleting ? (
+                                                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                                        ) : (
+                                                                            <>
+                                                                                <Trash2 className="w-3 h-3" />
+                                                                                Delete
+                                                                            </>
+                                                                        )}
                                                                     </button>
                                                                 </>
                                                             ) : (
                                                                 <button
                                                                     onClick={() => fileInputRefs.current[slot.id]?.click()}
-                                                                    className="text-[11px] font-bold text-violet-400 hover:text-violet-300 px-4 py-2 rounded-lg bg-violet-500/10 border border-violet-500/20 hover:bg-violet-500/20 hover:border-violet-500/30 transition-all font-[family-name:var(--font-body)] uppercase tracking-wider"
+                                                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-200 hover:text-white px-4 py-2 rounded-xl bg-violet-500/15 border border-violet-400/30 hover:bg-violet-500/25 transition-all cursor-pointer"
                                                                     disabled={isUploading}
                                                                 >
+                                                                    <UploadCloud className="w-3.5 h-3.5" />
                                                                     Upload
                                                                 </button>
                                                             )}
@@ -657,12 +696,11 @@ export function WorkspaceContent({ id }: { id: string }) {
                         </div>
                     </div>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 }
 
-// Default export for Next.js page routing (unwraps Promise params)
 export default function EmployeeProjectWorkspace({ params }: { params: Promise<{ id: string }> }) {
     const unwrappedParams = use(params);
     return <WorkspaceContent id={unwrappedParams.id} />;

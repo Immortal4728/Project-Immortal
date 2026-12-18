@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, X, Search, Filter, Inbox, ChevronDown, ChevronRight } from "lucide-react";
+import { Eye, X, Search, Filter, Inbox, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { PortalMenu } from "@/frontend/components/ui/portal-menu";
 
 export interface TableSubmission {
     id: string | number;
@@ -23,14 +24,17 @@ export interface TableSubmission {
 interface SubmissionsTableProps {
     submissions: TableSubmission[];
     onUpdateStatus: (id: string | number, status: string) => Promise<void> | void;
+    onDelete?: (sub: TableSubmission) => void;
     hideSearchAndFilter?: boolean;
     isDashboard?: boolean;
 }
 
-/* ─── Status Dropdown Component ─── */
+/* ─── Status Dropdown Component (Locks once Approved or Rejected) ─── */
 function StatusDropdown({ currentStatus, onSelect }: { currentStatus: string; onSelect: (status: string) => void }) {
     const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const statusLower = currentStatus?.toLowerCase() || 'pending';
+    const isLocked = statusLower === 'approved' || statusLower === 'rejected';
 
     const options = ['pending', 'approved', 'rejected'];
 
@@ -42,9 +46,22 @@ function StatusDropdown({ currentStatus, onSelect }: { currentStatus: string; on
 
     const c = colorMap[statusLower] || colorMap.pending;
 
+    if (isLocked) {
+        return (
+            <span
+                title="Status is locked once set"
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold tracking-wide capitalize select-none ${c.bg} ${c.text} ${c.border}`}
+            >
+                <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
+                {statusLower}
+            </span>
+        );
+    }
+
     return (
-        <div className="relative">
+        <div className="relative inline-block">
             <button
+                ref={triggerRef}
                 type="button"
                 onClick={() => setOpen(!open)}
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold tracking-wide capitalize cursor-pointer transition-all duration-200 hover:brightness-125 ${c.bg} ${c.text} ${c.border}`}
@@ -54,33 +71,35 @@ function StatusDropdown({ currentStatus, onSelect }: { currentStatus: string; on
                 <ChevronDown className="w-3 h-3 opacity-60" />
             </button>
 
-            {open && (
-                <>
-                    <div className="fixed inset-0 z-[90]" onClick={() => setOpen(false)} />
-                    <div className="absolute right-0 top-full mt-1.5 z-[95] w-36 bg-zinc-900 border border-white/10 rounded-xl shadow-2xl shadow-black/60 overflow-hidden py-1">
-                        {options.map((opt) => {
-                            const oc = colorMap[opt];
-                            const isActive = opt === statusLower;
-                            return (
-                                <button
-                                    key={opt}
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (opt !== statusLower) onSelect(opt);
-                                        setOpen(false);
-                                    }}
-                                    className={`w-full text-left px-3.5 py-2.5 text-xs font-medium tracking-wide capitalize flex items-center gap-2.5 transition-colors
-                                        ${isActive ? 'bg-white/5 text-white' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'}`}
-                                >
-                                    <span className={`w-2 h-2 rounded-full ${oc.dot}`} />
-                                    {opt}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </>
-            )}
+            <PortalMenu
+                isOpen={open}
+                onClose={() => setOpen(false)}
+                anchorEl={triggerRef.current}
+                align="right"
+                widthClass="w-36"
+                estimatedHeight={130}
+            >
+                {options.map((opt) => {
+                    const oc = colorMap[opt];
+                    const isActive = opt === statusLower;
+                    return (
+                        <button
+                            key={opt}
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (opt !== statusLower) onSelect(opt);
+                                setOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2.5 text-xs font-medium tracking-wide capitalize flex items-center gap-2.5 transition-colors cursor-pointer
+                                ${isActive ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white'}`}
+                        >
+                            <span className={`w-2 h-2 rounded-full ${oc.dot}`} />
+                            {opt}
+                        </button>
+                    );
+                })}
+            </PortalMenu>
         </div>
     );
 }
@@ -107,7 +126,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 /* ─── Main Table (memoized to prevent re-renders when only page state changes) ─── */
-export const SubmissionsTable = React.memo(function SubmissionsTable({ submissions, onUpdateStatus, hideSearchAndFilter = false, isDashboard = false }: SubmissionsTableProps) {
+export const SubmissionsTable = React.memo(function SubmissionsTable({ submissions, onUpdateStatus, onDelete, hideSearchAndFilter = false, isDashboard = false }: SubmissionsTableProps) {
     const router = useRouter();
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
@@ -167,9 +186,9 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
         <div className="w-full flex flex-col space-y-4 font-[family-name:var(--font-body)]">
             {/* ─── Search & Filter Bar ─── */}
             {!hideSearchAndFilter && (
-                <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-zinc-900/80 p-3 rounded-xl border border-white/[0.06]">
+                <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center bg-[#090b12]/80 backdrop-blur-xl p-3 sm:p-3.5 rounded-2xl border border-white/[0.08] shadow-[0_14px_40px_rgba(0,0,0,0.4)]">
                     <div className="relative w-full sm:w-96 group">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <Search className="h-4 w-4 text-zinc-500 group-focus-within:text-zinc-300 transition-colors" />
                         </div>
                         <input
@@ -177,7 +196,7 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                             placeholder="Search by name, email, project title..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-zinc-800/60 border border-white/[0.06] text-white text-sm rounded-lg focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30 block pl-10 p-3 sm:p-2.5 outline-none transition-all placeholder-zinc-500"
+                            className="w-full bg-black/45 border border-white/[0.08] text-white text-base md:text-sm rounded-xl focus:ring-2 focus:ring-indigo-400/15 focus:border-indigo-400/50 block pl-10 pr-9 py-3 sm:py-2.5 outline-none transition-all placeholder-zinc-500"
                         />
                         {searchTerm && (
                             <button onClick={() => setSearchTerm("")} className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-white transition-colors">
@@ -187,16 +206,16 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                     </div>
 
                     <div className="relative w-full sm:w-44 flex items-center">
-                        <Filter className="absolute left-3 h-3.5 w-3.5 text-zinc-500 pointer-events-none" />
+                        <Filter className="absolute left-3.5 h-3.5 w-3.5 text-zinc-500 pointer-events-none" />
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="bg-zinc-800/60 border border-white/[0.06] text-white text-sm rounded-lg focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30 block w-full pl-9 pr-9 p-3 sm:p-2.5 outline-none transition-all appearance-none cursor-pointer hover:bg-zinc-800"
+                            className="bg-black/45 border border-white/[0.08] text-white text-base md:text-sm rounded-xl focus:ring-2 focus:ring-indigo-400/15 focus:border-indigo-400/50 block w-full pl-9 pr-9 py-3 sm:py-2.5 outline-none transition-all appearance-none cursor-pointer hover:bg-white/[0.04]"
                         >
-                            <option value="All">All Statuses</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
+                            <option value="All" className="bg-[#090b12]">All Statuses</option>
+                            <option value="Pending" className="bg-[#090b12]">Pending</option>
+                            <option value="Approved" className="bg-[#090b12]">Approved</option>
+                            <option value="Rejected" className="bg-[#090b12]">Rejected</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
@@ -208,7 +227,7 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
             {/* ─── Mobile Card Layout (below md) ─── */}
             <div className="md:hidden space-y-3">
                 {filteredSubmissions.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 space-y-3 bg-zinc-900/60 border border-white/[0.06] rounded-xl">
+                    <div className="flex flex-col items-center justify-center py-16 space-y-3 bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl">
                         <Inbox className="w-10 h-10 text-zinc-600" />
                         <p className="text-zinc-500 tracking-wide text-xs font-medium">No submissions found</p>
                     </div>
@@ -218,7 +237,7 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                         return (
                             <div
                                 key={sub.id || idx}
-                                className="bg-zinc-900/60 border border-white/[0.06] rounded-xl p-4 space-y-3 transition-colors active:bg-zinc-900/80"
+                                className="bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 space-y-3 transition-colors active:bg-white/[0.04]"
                             >
                                 {/* Top row: Avatar + Name + Status */}
                                 <div className="flex items-start justify-between gap-3">
@@ -256,17 +275,32 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                                             {getFormattedDate(sub)}
                                         </span>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            router.push(`/admin/submissions/${sub.id}`);
-                                        }}
-                                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all duration-150 text-xs font-medium"
-                                    >
-                                        View
-                                        <ChevronRight className="w-3.5 h-3.5" />
-                                    </button>
+                                    <div className="flex items-center gap-1.5">
+                                        {!isDashboard && onDelete && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    onDelete(sub);
+                                                }}
+                                                className="p-2 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                                title="Delete Submission"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                router.push(`/admin/submissions/${sub.id}`);
+                                            }}
+                                            className="flex items-center gap-1 px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all duration-150 text-xs font-medium"
+                                        >
+                                            View
+                                            <ChevronRight className="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         );
@@ -275,18 +309,18 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
             </div>
 
             {/* ─── Desktop Data Table (md and above) ─── */}
-            <div className="hidden md:block bg-zinc-900/60 border border-white/[0.06] rounded-xl overflow-hidden shadow-xl">
+            <div className="hidden md:block bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-zinc-900 border-b border-white/[0.06] text-zinc-500">
+                        <thead className="bg-white/[0.02] border-b border-white/[0.06] text-zinc-500">
                             <tr>
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Applicant</th>
-                                {!isDashboard && <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Phone</th>}
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Project Title</th>
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Domain</th>
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Date</th>
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase">Status</th>
-                                <th className="px-5 py-3.5 font-medium tracking-wider text-[11px] uppercase text-right">
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Applicant</th>
+                                {!isDashboard && <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Phone</th>}
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Project Title</th>
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Domain</th>
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Date</th>
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase">Status</th>
+                                <th className="px-5 py-3.5 font-mono font-semibold tracking-[0.14em] text-[10px] uppercase text-right">
                                     {isDashboard ? "" : "Actions"}
                                 </th>
                             </tr>
@@ -354,18 +388,31 @@ export const SubmissionsTable = React.memo(function SubmissionsTable({ submissio
                                             </td>
                                             {/* Actions */}
                                             <td className="px-5 py-3.5">
-                                                <div className="flex items-center justify-end">
+                                                <div className="flex items-center justify-end gap-1">
                                                     <button
                                                         type="button"
                                                         onClick={(e) => {
                                                             e.preventDefault();
                                                             router.push(`/admin/submissions/${sub.id}`);
                                                         }}
-                                                        className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-all duration-150"
+                                                        className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-all duration-150 cursor-pointer"
                                                         title="View Details"
                                                     >
                                                         <Eye className="w-4 h-4" />
                                                     </button>
+                                                    {!isDashboard && onDelete && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                onDelete(sub);
+                                                            }}
+                                                            className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-150 cursor-pointer"
+                                                            title="Delete Submission"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

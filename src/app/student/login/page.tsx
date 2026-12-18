@@ -1,35 +1,71 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SignInPage, Testimonial } from "@/frontend/components/ui/sign-in";
+import { ProSignInAnimation } from "@/frontend/components/ui/pro-sign-in-animation";
 
-const testimonials: Testimonial[] = [
-    {
-        avatarSrc: "/pavan1.png",
-        name: "Pavan Narasimha",
-        handle: "HR Manager",
-        text: "Project Immortal builds more than academic projects—they build systems that reflect real industry standards. The level of structure, documentation, and execution shows genuine engineering discipline.",
-    },
-];
+function decodeBase64Url(input: string): string {
+    const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+    const padLength = (4 - (normalized.length % 4)) % 4;
+    const padded = normalized + "=".repeat(padLength);
+    return atob(padded);
+}
 
 export default function StudentLoginPage() {
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const [initialEmail, setInitialEmail] = useState("");
+    const [initialPassword, setInitialPassword] = useState("");
+    const [prefillNotice, setPrefillNotice] = useState(false);
 
-    const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+
+        let nextEmail = "";
+        let nextPassword = "";
+
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#prefill=")) {
+            try {
+                const encoded = hash.slice("#prefill=".length);
+                const parsed = JSON.parse(decodeBase64Url(encoded));
+                if (typeof parsed?.e === "string") nextEmail = parsed.e;
+                if (typeof parsed?.p === "string") nextPassword = parsed.p;
+            } catch {
+                // Ignore malformed prefill fragment
+            }
+        }
+
+        if (!nextEmail) {
+            const params = new URLSearchParams(window.location.search);
+            const emailParam = params.get("email");
+            if (emailParam) nextEmail = emailParam;
+        }
+
+        if (nextEmail || nextPassword) {
+            if (nextEmail) setInitialEmail(nextEmail);
+            if (nextPassword) {
+                setInitialPassword(nextPassword);
+                setPrefillNotice(true);
+            }
+            // Strip sensitive prefill parameters from the address bar immediately
+            window.history.replaceState(null, "", window.location.pathname);
+        }
+    }, []);
+
+    const handleSignIn = async (rawEmail: string, rawPassword: string) => {
         if (isSubmitting) return;
 
-        const formData = new FormData(event.currentTarget);
-        const email = (formData.get("email") as string)?.trim().toLowerCase();
-        const password = (formData.get("password") as string)?.trim();
+        const email = rawEmail.trim().toLowerCase();
+        const password = rawPassword.trim();
 
         if (!email || !password) {
-            alert("Please fill in both Email and Password fields.");
+            setError("Please fill in both Email and Password fields.");
             return;
         }
 
+        setError("");
         setIsSubmitting(true);
 
         try {
@@ -42,39 +78,27 @@ export default function StudentLoginPage() {
             const data = await res.json();
 
             if (data && data.success) {
-                // Prefetch dashboard data while the router navigates (fire-and-forget)
                 fetch("/api/student/session", { credentials: "include" }).catch(() => {});
                 router.push("/student/dashboard");
             } else {
-                alert(data?.error || "Invalid credentials. Please check your email and password.");
+                setError(data?.error || "Invalid credentials. Please check your email and password.");
             }
         } catch (err) {
             console.error("Login error:", err);
-            alert("Something went wrong. Please try again.");
+            setError("Something went wrong. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="bg-background text-foreground">
-            <SignInPage
-                title={
-                    <span className="font-light text-foreground tracking-tighter">
-                        Student Portal
-                    </span>
-                }
-                description="Sign in with the credentials sent to your email after project approval."
-                heroImageSrc="https://images.unsplash.com/photo-1642615835477-d303d7dc9ee9?w=2160&q=80"
-                testimonials={testimonials}
-                onSignIn={handleSignIn}
-                submitLabel={isSubmitting ? "Signing In..." : "Sign In"}
-                bottomNote={
-                    <span className="text-xs text-muted-foreground">
-                        Use the credentials from your approval email.
-                    </span>
-                }
-            />
-        </div>
+        <ProSignInAnimation
+            onSignIn={handleSignIn}
+            isSubmitting={isSubmitting}
+            error={error}
+            initialEmail={initialEmail}
+            initialPassword={initialPassword}
+            prefillNotice={prefillNotice}
+        />
     );
 }

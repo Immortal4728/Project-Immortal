@@ -16,6 +16,7 @@ const testimonials: Testimonial[] = [
 export default function EmployeeLoginPage() {
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
 
     const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -26,10 +27,11 @@ export default function EmployeeLoginPage() {
         const password = (formData.get("password") as string)?.trim();
 
         if (!email || !password) {
-            alert("Please fill in both Email and Password fields.");
+            setError("Please fill in both Email and Password fields.");
             return;
         }
 
+        setError("");
         setIsSubmitting(true);
 
         try {
@@ -46,35 +48,28 @@ export default function EmployeeLoginPage() {
                 fetch("/api/employee/projects").catch(() => {});
                 router.push("/employee/dashboard");
             } else {
-                alert(data?.error || "Invalid credentials. Please check your email and password.");
+                setError(data?.error || "Invalid credentials. Please check your email and password.");
             }
         } catch (err) {
             console.error("Login error:", err);
-            alert("Something went wrong. Please try again.");
+            setError("Something went wrong. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="bg-background text-foreground">
-            <SignInPage
-                title={
-                    <span className="font-light text-foreground tracking-tighter">
-                        Employee Portal
-                    </span>
-                }
-                description="Sign in with your employee credentials to manage project documentation."
-                heroImageSrc="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=2160&q=80"
-                testimonials={testimonials}
-                onSignIn={handleSignIn}
-                submitLabel={isSubmitting ? "Signing In..." : "Sign In"}
-                bottomNote={
-                    <span className="text-xs text-muted-foreground">
-                        Authorized personnel only.
-                    </span>
-                }
-            />
-        </div>
+        <SignInPage
+            accent="violet"
+            badge="Staff"
+            title="Employee Portal"
+            description="Sign in with your employee credentials to manage project documentation."
+            testimonials={testimonials}
+            onSignIn={handleSignIn}
+            isSubmitting={isSubmitting}
+            submitLabel={isSubmitting ? "Signing In..." : "Sign In"}
+            error={error}
+            bottomNote="Authorized personnel only"
+        />
     );
 }

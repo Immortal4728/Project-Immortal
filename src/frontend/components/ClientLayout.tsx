@@ -10,7 +10,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         pathname.startsWith("/admin") ||
         pathname.startsWith("/student") ||
         pathname.startsWith("/employee") ||
-        pathname.startsWith("/dashboard");
+        pathname.startsWith("/dashboard") ||
+        pathname.startsWith("/login");
 
     return (
         <>

@@ -12,7 +12,11 @@ export function setStudentSessionCache(key: string, data: any) {
     sessionCache.set(key, { data, timestamp: Date.now() });
 }
 
-export function invalidateStudentSessionCache(email: string, orderId: string) {
-    sessionCache.delete(`${email}:${orderId}`);
+export function invalidateStudentSessionCache(email?: string, orderId?: string) {
+    if (email && orderId) {
+        sessionCache.delete(`${email}:${orderId}`);
+        return;
+    }
+    sessionCache.clear();
 }
 

@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { query } from "@/database/db";
 import { getStudentSessionCache, setStudentSessionCache } from "@/backend/cache/student-cache";
+import {
+    ensureProjectWorkspaceSchema,
+    getSupportRequestsForStudent,
+} from "@/backend/support/support-requests";
 
 const SESSION_CACHE_TTL = 10_000; // 10 seconds
 
@@ -48,6 +52,7 @@ export async function GET() {
         // The project query is needed first to get IDs for the files query,
         // BUT we can avoid this waterfall by using a single JOIN query instead.
         const dbStart = Date.now();
+        await ensureProjectWorkspaceSchema();
 
         const result = await query(
             `SELECT
@@ -56,6 +61,7 @@ export async function GET() {
                 pr.meeting_link, pr.meeting_date, pr.meeting_time,
                 pr.order_id, pr.created_at, pr.updated_at,
                 pr.student_profile_photo, pr.progress_stage, pr.password_changed,
+                pr.tech_stack, pr.setup_instructions, pr.demo_url,
                 COALESCE(
                     json_agg(
                         json_build_object(
@@ -86,7 +92,8 @@ export async function GET() {
             );
         }
 
-        const response = { success: true, data: result.rows };
+        const supportRequests = await getSupportRequestsForStudent(session.email);
+        const response = { success: true, data: result.rows, supportRequests };
 
         // ─── Update cache ───
         setStudentSessionCache(cacheKey, response);

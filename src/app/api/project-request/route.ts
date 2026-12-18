@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { query } from "@/database/db";
 import { ProjectRequest } from "@/frontend/lib/types";
+import { notifyNewSubmissionTelegram } from "@/backend/notifications/telegram";
 
 // In-memory rate limiting map
 // Key: IP address, Value: { count: number, timestamp: number }
@@ -76,9 +77,10 @@ export async function POST(req: Request) {
             );
         }
 
-        await query(
+        const insertRes = await query(
             `INSERT INTO project_requests (name, email, phone, project_title, domain, description, status)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING id`,
             [
                 name!.trim(),
                 email!.trim().toLowerCase(),
@@ -89,6 +91,20 @@ export async function POST(req: Request) {
                 "pending",
             ]
         );
+
+        const submissionId = insertRes.rows[0]?.id;
+        const origin = new URL(req.url).origin;
+
+        await notifyNewSubmissionTelegram({
+            submissionId,
+            name: name!.trim(),
+            email: email!.trim().toLowerCase(),
+            phone: phone!.trim(),
+            project_title: project_title!.trim(),
+            domain: domain!,
+            description: description!.trim(),
+            adminBaseUrl: origin,
+        });
 
         return NextResponse.json(
             { success: true, message: "Project request submitted" },

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { PortalMenu } from "@/frontend/components/ui/portal-menu";
 import {
   Users,
   Search,
@@ -51,6 +52,91 @@ function roleBadgeClasses(role: string): string {
   }
 }
 
+/* ─── Employee Action Menu (Portal-rendered so tables/cards never clip it) ─── */
+function EmployeeActionMenu({
+  emp,
+  onViewProfile,
+  onAction,
+  compact = false,
+}: {
+  emp: Employee;
+  onViewProfile: (emp: Employee) => void;
+  onAction: (id: string, type: "deactivate" | "activate" | "delete") => void;
+  compact?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const isActive = emp.active || emp.active === undefined;
+
+  return (
+    <div className="relative inline-block text-left shrink-0">
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={`${compact ? "w-9 h-9" : "w-8 h-8"} rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer`}
+        aria-label="Member actions"
+      >
+        <MoreVertical className="w-4 h-4" />
+      </button>
+
+      <PortalMenu
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        anchorEl={triggerRef.current}
+        align="right"
+        widthClass="w-48"
+        estimatedHeight={155}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            onViewProfile(emp);
+            setOpen(false);
+          }}
+          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-white/[0.06] hover:text-white w-full text-left transition-colors cursor-pointer"
+        >
+          <Eye className="w-4 h-4 text-zinc-500" /> View Profile
+        </button>
+        <div className="h-px bg-white/[0.06] mx-3 my-1" />
+        {isActive ? (
+          <button
+            type="button"
+            onClick={() => {
+              onAction(emp.id, "deactivate");
+              setOpen(false);
+            }}
+            className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-amber-400 hover:bg-amber-500/[0.08] w-full text-left transition-colors cursor-pointer"
+          >
+            <PowerOff className="w-4 h-4" /> Deactivate
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              onAction(emp.id, "activate");
+              setOpen(false);
+            }}
+            className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-emerald-400 hover:bg-emerald-500/[0.08] w-full text-left transition-colors cursor-pointer"
+          >
+            <Power className="w-4 h-4" /> Activate
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            onAction(emp.id, "delete");
+            setOpen(false);
+          }}
+          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-400 hover:bg-rose-500/[0.08] w-full text-left transition-colors cursor-pointer"
+        >
+          <Trash2 className="w-4 h-4" /> Remove User
+        </button>
+      </PortalMenu>
+    </div>
+  );
+}
+
 /* ─── Page ─── */
 export default function UsersPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -77,24 +163,6 @@ export default function UsersPage() {
     "deactivate" | "activate" | "delete" | null
   >(null);
   const [isActioning, setIsActioning] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  /* ─── Close dropdown on outside click ─── */
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setOpenDropdown(null);
-      }
-    }
-    if (openDropdown) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [openDropdown]);
 
   /* ─── Data Fetch ─── */
   const fetchEmployees = async () => {
@@ -209,21 +277,24 @@ export default function UsersPage() {
     <>
       <div className="text-white w-full max-w-7xl mx-auto space-y-10 font-[family-name:var(--font-body)]">
         {/* ─── Header ─── */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600" />
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-white/[0.06]">
+          <div className="flex items-start gap-3.5">
+            <div className="w-1 h-11 rounded-full bg-gradient-to-b from-emerald-400 to-indigo-500 mt-0.5 shrink-0" />
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-emerald-400/80 block">
+                Access Control
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
                 Team Members
               </h1>
-              <p className="text-zinc-500 tracking-wide text-sm mt-0.5">
+              <p className="text-zinc-400 tracking-wide text-xs sm:text-sm">
                 Manage internal employees and team access.
               </p>
             </div>
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 md:py-2.5 rounded-xl shadow-lg hover:shadow-emerald-500/20 transition-all duration-200 text-sm font-semibold tracking-wide w-full md:w-auto"
+            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 md:py-2.5 rounded-xl shadow-[0_0_24px_rgba(16,185,129,0.2)] hover:shadow-[0_0_32px_rgba(16,185,129,0.35)] transition-all duration-200 text-sm font-semibold tracking-wide w-full sm:w-auto cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             Invite User
@@ -231,19 +302,19 @@ export default function UsersPage() {
         </div>
 
         {/* ─── Table Card ─── */}
-        <div className="bg-[#0c0c0c]/80 backdrop-blur-xl border border-white/[0.06] rounded-2xl w-full flex flex-col shadow-[0_8px_40px_rgba(0,0,0,0.4)] min-h-[400px] overflow-hidden">
+        <div className="bg-[#090b12]/80 backdrop-blur-2xl border border-white/[0.08] rounded-2xl w-full flex flex-col shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] min-h-[400px] overflow-hidden">
           {/* Search */}
-          <div className="px-6 py-5 border-b border-white/[0.04]">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/[0.06]">
             <div className="relative w-full max-w-md group">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-zinc-600 group-focus-within:text-zinc-400 transition-colors" />
+                <Search className="h-4 w-4 text-zinc-500 group-focus-within:text-zinc-300 transition-colors" />
               </div>
               <input
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-white/[0.03] border border-white/[0.06] text-white text-sm rounded-xl focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/30 block pl-10 p-2.5 outline-none transition-all placeholder-zinc-600"
+                className="w-full bg-black/45 border border-white/[0.08] text-white text-base md:text-sm rounded-xl focus:ring-2 focus:ring-emerald-400/15 focus:border-emerald-400/50 block pl-10 pr-4 py-2.5 outline-none transition-all placeholder-zinc-500"
               />
             </div>
           </div>
@@ -276,34 +347,15 @@ export default function UsersPage() {
                           <p className="text-zinc-500 text-xs truncate">{emp.email}</p>
                         </div>
                       </div>
-                      <div className="relative inline-block text-left shrink-0" ref={openDropdown === emp.id ? dropdownRef : null}>
-                        <button
-                          onClick={() => setOpenDropdown(openDropdown === emp.id ? null : emp.id)}
-                          className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors"
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
-                        {openDropdown === emp.id && (
-                          <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] bg-[#141414] border border-white/[0.08] z-50 py-1.5 overflow-hidden">
-                            <button onClick={() => { setProfileEmployee(emp); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-3 text-sm text-zinc-300 hover:bg-white/[0.04] hover:text-white w-full text-left transition-colors">
-                              <Eye className="w-4 h-4 text-zinc-500" /> View Profile
-                            </button>
-                            <div className="h-px bg-white/[0.04] mx-3 my-1" />
-                            {emp.active || emp.active === undefined ? (
-                              <button onClick={() => { setActionId(emp.id); setActionType("deactivate"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-3 text-sm text-amber-400 hover:bg-amber-500/[0.06] w-full text-left transition-colors">
-                                <PowerOff className="w-4 h-4" /> Deactivate
-                              </button>
-                            ) : (
-                              <button onClick={() => { setActionId(emp.id); setActionType("activate"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-3 text-sm text-emerald-400 hover:bg-emerald-500/[0.06] w-full text-left transition-colors">
-                                <Power className="w-4 h-4" /> Activate
-                              </button>
-                            )}
-                            <button onClick={() => { setActionId(emp.id); setActionType("delete"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-3 text-sm text-rose-400 hover:bg-rose-500/[0.06] w-full text-left transition-colors">
-                              <Trash2 className="w-4 h-4" /> Remove User
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                      <EmployeeActionMenu
+                        emp={emp}
+                        compact
+                        onViewProfile={(member) => setProfileEmployee(member)}
+                        onAction={(id, type) => {
+                          setActionId(id);
+                          setActionType(type);
+                        }}
+                      />
                     </div>
                     {/* Bottom: Role + Status + Date */}
                     <div className="flex items-center gap-2 flex-wrap">
@@ -375,34 +427,14 @@ export default function UsersPage() {
                         </td>
                         <td className="px-6 py-4 text-right text-zinc-500 text-xs">{formatDate(emp.created_at)}</td>
                         <td className="px-6 py-4 text-right">
-                          <div className="relative inline-block text-left" ref={openDropdown === emp.id ? dropdownRef : null}>
-                            <button
-                              onClick={() => setOpenDropdown(openDropdown === emp.id ? null : emp.id)}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors"
-                            >
-                              <MoreVertical className="w-4 h-4" />
-                            </button>
-                            {openDropdown === emp.id && (
-                              <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] bg-[#141414] border border-white/[0.08] z-50 py-1.5 overflow-hidden">
-                                <button onClick={() => { setProfileEmployee(emp); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-white/[0.04] hover:text-white w-full text-left transition-colors">
-                                  <Eye className="w-4 h-4 text-zinc-500" /> View Profile
-                                </button>
-                                <div className="h-px bg-white/[0.04] mx-3 my-1" />
-                                {emp.active || emp.active === undefined ? (
-                                  <button onClick={() => { setActionId(emp.id); setActionType("deactivate"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-amber-400 hover:bg-amber-500/[0.06] w-full text-left transition-colors">
-                                    <PowerOff className="w-4 h-4" /> Deactivate
-                                  </button>
-                                ) : (
-                                  <button onClick={() => { setActionId(emp.id); setActionType("activate"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-emerald-400 hover:bg-emerald-500/[0.06] w-full text-left transition-colors">
-                                    <Power className="w-4 h-4" /> Activate
-                                  </button>
-                                )}
-                                <button onClick={() => { setActionId(emp.id); setActionType("delete"); setOpenDropdown(null); }} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-400 hover:bg-rose-500/[0.06] w-full text-left transition-colors">
-                                  <Trash2 className="w-4 h-4" /> Remove User
-                                </button>
-                              </div>
-                            )}
-                          </div>
+                          <EmployeeActionMenu
+                            emp={emp}
+                            onViewProfile={(member) => setProfileEmployee(member)}
+                            onAction={(id, type) => {
+                              setActionId(id);
+                              setActionType(type);
+                            }}
+                          />
                         </td>
                       </tr>
                     ))}
@@ -636,7 +668,7 @@ export default function UsersPage() {
             className="absolute inset-0 bg-black/70 backdrop-blur-md"
             onClick={() => setShowModal(false)}
           />
-          <div className="relative w-full max-w-md bg-[#0e0e0e] border border-white/[0.08] rounded-2xl shadow-[0_20px_80px_rgba(0,0,0,0.7)] overflow-hidden">
+          <div className="relative w-full max-w-md bg-[#090b12]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
             <div className="px-6 py-5 border-b border-white/[0.06] flex justify-between items-center">
               <h3 className="text-lg font-bold text-white font-[family-name:var(--font-heading)] tracking-tight">
                 Invite Team Member

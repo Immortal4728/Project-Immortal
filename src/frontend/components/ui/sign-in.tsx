@@ -1,19 +1,11 @@
-import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+"use client";
 
-// --- HELPER COMPONENTS (ICONS) ---
-
-const GoogleIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 48 48">
-        <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s12-5.373 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-2.641-.21-5.236-.611-7.743z" />
-        <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
-        <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
-        <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C42.022 35.026 44 30.038 44 24c0-2.641-.21-5.236-.611-7.743z" />
-    </svg>
-);
-
-
-// --- TYPE DEFINITIONS ---
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Eye, EyeOff, ArrowLeft, ArrowRight, ShieldCheck, Sparkles, AlertCircle, Loader2 } from "lucide-react";
+import { Portal3DScene, PortalAccent } from "@/frontend/components/ui/portal-3d-scene";
 
 export interface Testimonial {
     avatarSrc: string;
@@ -34,139 +26,363 @@ interface SignInPageProps {
     submitLabel?: string;
     bottomNote?: React.ReactNode;
     showOrderId?: boolean;
+    accent?: PortalAccent;
+    badge?: string;
+    error?: string;
+    isSubmitting?: boolean;
 }
 
-// --- SUB-COMPONENTS ---
-
-const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-    <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-violet-400/70 focus-within:bg-violet-500/10">
-        {children}
-    </div>
-);
-
-const TestimonialCard = ({ testimonial, delay }: { testimonial: Testimonial, delay: string }) => (
-    <div className={`animate-testimonial ${delay} flex items-start gap-3 rounded-3xl bg-card/40 dark:bg-zinc-800/40 backdrop-blur-xl border border-white/10 p-5 w-64`}>
-        <img src={testimonial.avatarSrc} className="h-10 w-10 object-cover rounded-2xl" alt="avatar" />
-        <div className="text-sm leading-snug">
-            <p className="flex items-center gap-1 font-medium">{testimonial.name}</p>
-            <p className="text-muted-foreground">{testimonial.handle}</p>
-            <p className="mt-1 text-foreground/80">{testimonial.text}</p>
-        </div>
-    </div>
-);
-
-// --- MAIN COMPONENT ---
+const ACCENT_UI: Record<
+    PortalAccent,
+    {
+        pill: string;
+        dot: string;
+        focusBorder: string;
+        sheen: string;
+        rim: string;
+        btnGlow: string;
+        tagText: string;
+    }
+> = {
+    indigo: {
+        pill: "text-indigo-300 border-indigo-400/25 bg-indigo-400/[0.08]",
+        dot: "bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.9)]",
+        focusBorder: "focus-within:border-indigo-400/60 focus-within:ring-2 focus-within:ring-indigo-400/15",
+        sheen: "from-indigo-400/20 via-transparent to-sky-400/15",
+        rim: "via-indigo-400/50",
+        btnGlow: "shadow-[0_0_32px_rgba(129,140,248,0.22)] hover:shadow-[0_0_45px_rgba(129,140,248,0.38)]",
+        tagText: "text-indigo-300",
+    },
+    violet: {
+        pill: "text-violet-300 border-violet-400/25 bg-violet-400/[0.08]",
+        dot: "bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.9)]",
+        focusBorder: "focus-within:border-violet-400/60 focus-within:ring-2 focus-within:ring-violet-400/15",
+        sheen: "from-violet-400/20 via-transparent to-fuchsia-400/15",
+        rim: "via-violet-400/50",
+        btnGlow: "shadow-[0_0_32px_rgba(167,139,250,0.22)] hover:shadow-[0_0_45px_rgba(167,139,250,0.38)]",
+        tagText: "text-violet-300",
+    },
+    emerald: {
+        pill: "text-emerald-300 border-emerald-400/25 bg-emerald-400/[0.08]",
+        dot: "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]",
+        focusBorder: "focus-within:border-emerald-400/60 focus-within:ring-2 focus-within:ring-emerald-400/15",
+        sheen: "from-emerald-400/20 via-transparent to-teal-400/15",
+        rim: "via-emerald-400/50",
+        btnGlow: "shadow-[0_0_32px_rgba(52,211,153,0.22)] hover:shadow-[0_0_45px_rgba(52,211,153,0.38)]",
+        tagText: "text-emerald-300",
+    },
+};
 
 export const SignInPage: React.FC<SignInPageProps> = ({
-    title = <span className="font-light text-foreground tracking-tighter">Welcome</span>,
-    description = "Access your account and continue your journey with us",
-    heroImageSrc,
+    title = "Portal Access",
+    description = "Access your workspace and track project architecture in real time.",
     testimonials = [],
     onSignIn,
-    onGoogleSignIn,
     onResetPassword,
     onCreateAccount,
     submitLabel = "Sign In",
     bottomNote,
     showOrderId = false,
+    accent = "indigo",
+    badge = "Project Immortal Portal",
+    error,
+    isSubmitting = false,
 }) => {
     const [showPassword, setShowPassword] = useState(false);
+    const theme = ACCENT_UI[accent];
+
+    // Interactive 3D tilt springs for the frosted auth card
+    const mouseX = useMotionValue(0);
+    const mouseY = useMotionValue(0);
+    const springConfig = { stiffness: 140, damping: 20, mass: 0.5 };
+    const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5, -5]), springConfig);
+    const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), springConfig);
+
+    const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+        mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+    };
+
+    const handleCardMouseLeave = () => {
+        mouseX.set(0);
+        mouseY.set(0);
+    };
 
     return (
-        <div className="min-h-[100dvh] md:h-[100dvh] flex flex-col md:flex-row font-geist w-full overflow-x-hidden">
-            {/* Left column: sign-in form */}
-            <section className="flex-1 flex items-center justify-center p-5 sm:p-8">
-                <div className="w-full max-w-md">
-                    <div className="flex flex-col gap-5 sm:gap-6">
-                        <h1 className="animate-element animate-delay-100 text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight">{title}</h1>
-                        <p className="animate-element animate-delay-200 text-sm sm:text-base text-muted-foreground">{description}</p>
+        <div className="min-h-[100dvh] w-full relative overflow-x-hidden flex items-center justify-center px-4 py-8 sm:px-6 lg:px-12 text-white font-[family-name:var(--font-body)] selection:bg-white selection:text-black">
+            {/* Three.js Interactive 3D Scene */}
+            <Portal3DScene accent={accent} />
 
-                        <form className="space-y-4 sm:space-y-5" onSubmit={onSignIn}>
-                            <div className="animate-element animate-delay-300">
-                                <label className="text-sm font-medium text-muted-foreground">Email Address</label>
-                                <GlassInputWrapper>
-                                    <input name="email" type="email" placeholder="Enter your email address" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 rounded-2xl focus:outline-none" />
-                                </GlassInputWrapper>
-                            </div>
+            {/* Top Studio Return Bar */}
+            <motion.div
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55 }}
+                className="fixed top-4 left-4 sm:top-7 sm:left-8 z-30"
+            >
+                <Link
+                    href="/"
+                    className="group inline-flex items-center gap-2 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-xl px-3.5 py-2 text-xs font-mono uppercase tracking-wider text-zinc-300 hover:text-white hover:bg-white/[0.08] hover:border-white/25 transition-all"
+                >
+                    <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                    <span>Studio</span>
+                </Link>
+            </motion.div>
 
-                            <div className="animate-element animate-delay-400">
-                                <label className="text-sm font-medium text-muted-foreground">Password</label>
-                                <GlassInputWrapper>
-                                    <div className="relative">
-                                        <input name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 pr-12 rounded-2xl focus:outline-none" />
-                                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-3 flex items-center">
-                                            {showPassword ? <EyeOff className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" /> : <Eye className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />}
-                                        </button>
+            <div className="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 sm:pt-6">
+                {/* ── LEFT COLUMN: 3D Interactive Frosted Glass Auth Card ── */}
+                <div
+                    className="lg:col-span-6 flex justify-center lg:justify-start"
+                    style={{ perspective: "1200px" }}
+                >
+                    <motion.div
+                        onMouseMove={handleCardMouseMove}
+                        onMouseLeave={handleCardMouseLeave}
+                        style={{
+                            rotateX,
+                            rotateY,
+                            transformStyle: "preserve-3d",
+                        }}
+                        initial={{ opacity: 0, y: 28, rotateX: 10, scale: 0.96, filter: "blur(8px)" }}
+                        animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
+                        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative w-full max-w-[460px] rounded-3xl bg-[#090b12]/75 backdrop-blur-2xl border border-white/15 p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden"
+                    >
+                        {/* Top Specular Rim */}
+                        <div className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${theme.rim} to-transparent`} />
+                        <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${theme.sheen} opacity-35`} />
+
+                        <div className="relative z-10 space-y-6" style={{ transform: "translateZ(20px)" }}>
+                            {/* Brand + Live Portal Pill */}
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="relative w-9 h-9 rounded-xl bg-black/60 border border-white/15 flex items-center justify-center overflow-hidden shadow-inner">
+                                        <Image
+                                            src="/company-logo.png"
+                                            alt="Project Immortal"
+                                            width={28}
+                                            height={28}
+                                            className="object-contain"
+                                        />
                                     </div>
-                                </GlassInputWrapper>
+                                    <span className="text-sm font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
+                                        Project Immortal
+                                    </span>
+                                </div>
+
+                                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-mono uppercase tracking-[0.16em] ${theme.pill}`}>
+                                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${theme.dot}`} />
+                                    {badge}
+                                </span>
                             </div>
 
-                            {showOrderId && (
-                                <div className="animate-element animate-delay-450">
-                                    <label className="text-sm font-medium text-muted-foreground">Order ID</label>
-                                    <GlassInputWrapper>
-                                        <input name="orderId" type="text" placeholder="e.g. IMM-48392011" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 rounded-2xl focus:outline-none tracking-wider" />
-                                    </GlassInputWrapper>
-                                </div>
+                            {/* Title & Subtitle */}
+                            <div className="space-y-2">
+                                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
+                                    {title}
+                                </h1>
+                                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                                    {description}
+                                </p>
+                            </div>
+
+                            {/* Error Banner */}
+                            {error && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    className="flex items-start gap-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-3 text-xs text-rose-300"
+                                >
+                                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                                    <span>{error}</span>
+                                </motion.div>
                             )}
 
-                            <div className="animate-element animate-delay-500 flex items-center justify-between text-sm">
-                                <label className="flex items-center gap-3 cursor-pointer">
-                                    <input type="checkbox" name="rememberMe" className="custom-checkbox" />
-                                    <span className="text-foreground/90">Keep me signed in</span>
-                                </label>
-                                {onResetPassword && (
-                                    <a href="#" onClick={(e) => { e.preventDefault(); onResetPassword(); }} className="hover:underline text-violet-400 transition-colors">Reset password</a>
-                                )}
-                            </div>
-
-                            <button type="submit" className="animate-element animate-delay-600 w-full rounded-2xl bg-primary py-4 font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
-                                {submitLabel}
-                            </button>
-                        </form>
-
-                        {onGoogleSignIn && (
-                            <>
-                                <div className="animate-element animate-delay-700 relative flex items-center justify-center">
-                                    <span className="w-full border-t border-border"></span>
-                                    <span className="px-4 text-sm text-muted-foreground bg-background absolute">Or continue with</span>
+                            {/* Auth Form */}
+                            <form className="space-y-4" onSubmit={onSignIn}>
+                                <div className="space-y-1.5">
+                                    <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 pl-0.5 block">
+                                        Email Address
+                                    </label>
+                                    <div className={`rounded-xl border border-white/10 bg-black/50 transition-all duration-200 ${theme.focusBorder}`}>
+                                        <input
+                                            name="email"
+                                            type="email"
+                                            required
+                                            autoComplete="email"
+                                            placeholder="you@example.com"
+                                            className="w-full bg-transparent text-base md:text-sm text-white placeholder-zinc-600 px-4 py-3.5 rounded-xl focus:outline-none"
+                                        />
+                                    </div>
                                 </div>
 
-                                <button onClick={onGoogleSignIn} className="animate-element animate-delay-800 w-full flex items-center justify-center gap-3 border border-border rounded-2xl py-4 hover:bg-secondary transition-colors">
-                                    <GoogleIcon />
-                                    Continue with Google
-                                </button>
-                            </>
-                        )}
+                                <div className="space-y-1.5">
+                                    <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 pl-0.5 block">
+                                        Password
+                                    </label>
+                                    <div className={`rounded-xl border border-white/10 bg-black/50 transition-all duration-200 ${theme.focusBorder}`}>
+                                        <div className="relative">
+                                            <input
+                                                name="password"
+                                                type={showPassword ? "text" : "password"}
+                                                required
+                                                autoComplete="current-password"
+                                                placeholder="Enter your password"
+                                                className="w-full bg-transparent text-base md:text-sm text-white placeholder-zinc-600 px-4 py-3.5 pr-12 rounded-xl focus:outline-none"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                className="absolute inset-y-0 right-3.5 flex items-center text-zinc-500 hover:text-white transition-colors cursor-pointer"
+                                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                            >
+                                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
 
-                        {onCreateAccount && (
-                            <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
-                                New to our platform? <a href="#" onClick={(e) => { e.preventDefault(); onCreateAccount(); }} className="text-violet-400 hover:underline transition-colors">Create Account</a>
-                            </p>
-                        )}
+                                {showOrderId && (
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 pl-0.5 block">
+                                            Order ID
+                                        </label>
+                                        <div className={`rounded-xl border border-white/10 bg-black/50 transition-all duration-200 ${theme.focusBorder}`}>
+                                            <input
+                                                name="orderId"
+                                                type="text"
+                                                placeholder="e.g. IMM-48392011"
+                                                className="w-full bg-transparent text-base md:text-sm text-white placeholder-zinc-600 px-4 py-3.5 rounded-xl focus:outline-none tracking-wider font-mono"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
 
-                        {bottomNote && (
-                            <div className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
-                                {bottomNote}
+                                <div className="flex items-center justify-between text-xs pt-0.5">
+                                    <label className="flex items-center gap-2.5 cursor-pointer select-none text-zinc-400 hover:text-zinc-200 transition-colors">
+                                        <input
+                                            type="checkbox"
+                                            name="rememberMe"
+                                            className="w-4 h-4 rounded border-white/20 bg-black/50 accent-white cursor-pointer"
+                                        />
+                                        <span>Keep me signed in</span>
+                                    </label>
+                                    {onResetPassword && (
+                                        <button
+                                            type="button"
+                                            onClick={onResetPassword}
+                                            className={`hover:underline ${theme.tagText} transition-colors cursor-pointer`}
+                                        >
+                                            Reset password
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* 3D Shimmer Submit Button */}
+                                <motion.button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    whileHover={{ scale: 1.015, y: -1 }}
+                                    whileTap={{ scale: 0.985 }}
+                                    className={`group relative overflow-hidden w-full rounded-full bg-white hover:bg-zinc-100 text-black font-bold text-sm py-3.5 px-6 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${theme.btnGlow}`}
+                                >
+                                    <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-black/10 to-transparent" />
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            <span>{submitLabel}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>{submitLabel}</span>
+                                            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                                        </>
+                                    )}
+                                </motion.button>
+                            </form>
+
+                            {onCreateAccount && (
+                                <p className="text-center text-xs text-zinc-400">
+                                    New to our platform?{" "}
+                                    <button
+                                        type="button"
+                                        onClick={onCreateAccount}
+                                        className={`${theme.tagText} hover:underline cursor-pointer`}
+                                    >
+                                        Create Account
+                                    </button>
+                                </p>
+                            )}
+
+                            {/* Footer Note */}
+                            <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+                                <span className="inline-flex items-center gap-1.5">
+                                    <ShieldCheck className={`w-3.5 h-3.5 ${theme.tagText}`} />
+                                    Encrypted Session
+                                </span>
+                                <span className="truncate">{bottomNote}</span>
                             </div>
-                        )}
-                    </div>
-                </div>
-            </section>
-
-            {/* Right column: hero image + testimonials */}
-            {heroImageSrc && (
-                <section className="hidden md:block w-[40%] relative p-4">
-                    <div className="animate-slide-right animate-delay-300 absolute inset-4 rounded-3xl bg-cover bg-center" style={{ backgroundImage: `url(${heroImageSrc})` }}></div>
-                    {testimonials.length > 0 && (
-                        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-4 px-8 w-full justify-center">
-                            <TestimonialCard testimonial={testimonials[0]} delay="animate-delay-1000" />
-                            {testimonials[1] && <div className="hidden xl:flex"><TestimonialCard testimonial={testimonials[1]} delay="animate-delay-1200" /></div>}
-                            {testimonials[2] && <div className="hidden 2xl:flex"><TestimonialCard testimonial={testimonials[2]} delay="animate-delay-1400" /></div>}
                         </div>
+                    </motion.div>
+                </div>
+
+                {/* ── RIGHT COLUMN: Floating 3D Architectural Showcase & Testimonial (Desktop) ── */}
+                <div className="hidden lg:flex lg:col-span-6 flex-col items-end justify-between min-h-[540px] pointer-events-none select-none">
+                    {/* Top Floating Spatial Telemetry Chip */}
+                    <motion.div
+                        initial={{ opacity: 0, x: 30 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.75, delay: 0.25 }}
+                        className="rounded-full bg-white/[0.04] border border-white/12 backdrop-blur-xl px-4 py-2 flex items-center gap-2.5 shadow-xl"
+                    >
+                        <Sparkles className={`w-3.5 h-3.5 ${theme.tagText}`} />
+                        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-300">
+                            3D Workspace Core · Active
+                        </span>
+                    </motion.div>
+
+                    {/* Center Open Space lets the Three.js 3D Icosahedron & Rings breathe */}
+                    <div className="flex-1" />
+
+                    {/* Bottom Floating 3D Glass Testimonial Card */}
+                    {testimonials.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 30, rotateY: -8 }}
+                            animate={{
+                                opacity: 1,
+                                y: [0, -8, 0],
+                                rotateY: -4,
+                            }}
+                            transition={{
+                                opacity: { duration: 0.8, delay: 0.35 },
+                                y: { duration: 5.5, repeat: Infinity, ease: "easeInOut" },
+                            }}
+                            style={{ transformPerspective: 1000 }}
+                            className="pointer-events-auto max-w-sm rounded-2xl bg-[#090b12]/70 backdrop-blur-2xl border border-white/15 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.14)]"
+                        >
+                            <div className="flex items-center gap-3 mb-3">
+                                <img
+                                    src={testimonials[0].avatarSrc}
+                                    alt={testimonials[0].name}
+                                    className="w-10 h-10 rounded-xl object-cover border border-white/15"
+                                />
+                                <div>
+                                    <p className="text-sm font-semibold text-white leading-tight">
+                                        {testimonials[0].name}
+                                    </p>
+                                    <p className={`text-xs font-mono ${theme.tagText}`}>
+                                        {testimonials[0].handle}
+                                    </p>
+                                </div>
+                            </div>
+                            <p className="text-xs text-zinc-300 leading-relaxed">
+                                &ldquo;{testimonials[0].text}&rdquo;
+                            </p>
+                        </motion.div>
                     )}
-                </section>
-            )}
+                </div>
+            </div>
         </div>
     );
 };

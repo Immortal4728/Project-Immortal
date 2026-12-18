@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "@/database/db";
+import { notifyNewSubmissionTelegram } from "@/backend/notifications/telegram";
 
 export async function POST(request: Request) {
     try {
@@ -42,6 +43,20 @@ export async function POST(request: Request) {
              RETURNING *`,
             [name, email, phone || "", college || null, domain || null, description]
         );
+
+        const submissionId = result.rows[0]?.id;
+        const origin = new URL(request.url).origin;
+
+        await notifyNewSubmissionTelegram({
+            submissionId,
+            name,
+            email,
+            phone: phone || "",
+            college: college || undefined,
+            domain: domain || undefined,
+            description,
+            adminBaseUrl: origin,
+        });
 
         return NextResponse.json(
             {

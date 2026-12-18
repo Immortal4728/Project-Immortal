@@ -95,14 +95,6 @@ export default function Navbar() {
                                     Student Login
                                 </a>
                             </MagneticButton>
-                            <MagneticButton>
-                                <a
-                                    href="/employee/login"
-                                    className="rounded-full bg-white px-4 sm:px-5 py-2 sm:py-2.5 text-sm font-semibold text-black border border-white/80 hover:bg-zinc-200 hover:border-white transition-all duration-300"
-                                >
-                                    Employee Login
-                                </a>
-                            </MagneticButton>
                         </div>
 
                         {/* Mobile hamburger */}
@@ -149,13 +141,6 @@ export default function Navbar() {
                                     className="w-full text-center rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold text-white border border-white/20 hover:bg-white/20 transition-all"
                                 >
                                     Student Login
-                                </a>
-                                <a
-                                    href="/employee/login"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="w-full text-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black border border-white/80 hover:bg-zinc-200 transition-all"
-                                >
-                                    Employee Login
                                 </a>
                             </div>
                         </motion.div>

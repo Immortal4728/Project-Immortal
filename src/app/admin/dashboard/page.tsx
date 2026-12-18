@@ -1,32 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Folder, Clock, CheckCircle, XCircle } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Folder, Clock, CheckCircle, XCircle, ArrowRight } from "lucide-react";
+import useSWR from "swr";
 import Alert from "@/frontend/components/ui/alert";
 import { StatsCard } from "@/frontend/components/admin/StatsCard";
-import { SubmissionsTable, TableSubmission } from "@/frontend/components/admin/SubmissionsTable";
+import { SubmissionsTable } from "@/frontend/components/admin/SubmissionsTable";
 import { DashboardAnalytics } from "@/frontend/components/admin/dashboard-analytics";
 import { AdminDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
 
-type Analytics = {
-    total: number;
-    pending: number;
-    approved: number;
-    rejected: number;
-};
-
-import useSWR from "swr";
-
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function Dashboard() {
-    const [actionAlert, setActionAlert] = useState<{ type: "success" | "error" | "info" | "warning", message: string } | null>(null);
+    const [actionAlert, setActionAlert] = useState<{
+        type: "success" | "error" | "info" | "warning";
+        message: string;
+    } | null>(null);
 
-    /* ─── Data Fetching ─── */
-    const { data: dashboardRes, error: dashboardError, mutate: mutateDashboard } = useSWR("/api/admin/dashboard", fetcher);
+    const { data: dashboardRes, error: dashboardError, mutate: mutateDashboard } = useSWR(
+        "/api/admin/dashboard",
+        fetcher
+    );
 
     const dashboardData = dashboardRes?.success ? dashboardRes.data : null;
-    
+
     const error = dashboardError || (dashboardRes && !dashboardRes.success ? dashboardRes.error : null);
     const loading = !dashboardRes && !dashboardError;
 
@@ -36,7 +35,6 @@ export default function Dashboard() {
     const statusDistribution = dashboardData?.statusDistribution || [];
     const timelineData = dashboardData?.timelineData || [];
 
-    /* ─── Refresh data helper ─── */
     const refreshData = async () => {
         try {
             await mutateDashboard();
@@ -45,7 +43,6 @@ export default function Dashboard() {
         }
     };
 
-    /* ─── Status Update Handler ─── */
     const handleUpdateStatus = async (id: string | number, status: string) => {
         try {
             const capitalizedStatus = status.charAt(0).toUpperCase() + status.slice(1);
@@ -64,17 +61,18 @@ export default function Dashboard() {
                 setTimeout(() => setActionAlert(null), 3000);
             }
         } catch (err) {
-            setActionAlert({ type: "error", message: "Error updating status: " + (err instanceof Error ? err.message : String(err)) });
+            setActionAlert({
+                type: "error",
+                message: "Error updating status: " + (err instanceof Error ? err.message : String(err)),
+            });
             setTimeout(() => setActionAlert(null), 3000);
         }
     };
 
-    /* ─── Loading State ─── */
     if (loading) {
         return <AdminDashboardSkeleton />;
     }
 
-    /* ─── Error State ─── */
     if (error) {
         return (
             <div className="w-full">
@@ -84,27 +82,42 @@ export default function Dashboard() {
     }
 
     return (
-        <div className="text-white w-full max-w-7xl mx-auto space-y-10">
+        <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="text-white w-full max-w-7xl mx-auto space-y-8"
+        >
             {/* ─── Header ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                <div className="space-y-1">
-                    <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">Dashboard</h1>
-                    <p className="text-zinc-500 text-sm font-[family-name:var(--font-body)]">Overview of project requests and activity metrics.</p>
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-white/[0.06]">
+                <div className="flex items-start gap-3.5">
+                    <div className="w-1 h-11 rounded-full bg-gradient-to-b from-emerald-400 to-indigo-500 mt-0.5 shrink-0" />
+                    <div className="space-y-1">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-emerald-400/80 block">
+                            Command Center
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
+                            Dashboard
+                        </h1>
+                        <p className="text-zinc-400 text-xs sm:text-sm font-[family-name:var(--font-body)]">
+                            Overview of project requests and activity metrics.
+                        </p>
+                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-[11px] font-semibold text-emerald-400 tracking-wide">Live</span>
+                <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                        <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-emerald-400">
+                            Live Telemetry
+                        </span>
                     </div>
                 </div>
             </div>
 
-            {actionAlert && (
-                <Alert type={actionAlert.type} message={actionAlert.message} />
-            )}
+            {actionAlert && <Alert type={actionAlert.type} message={actionAlert.message} />}
 
             {/* ─── Statistic Cards ─── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
                 <StatsCard
                     title="Total Submissions"
                     value={stats.total}
@@ -135,18 +148,26 @@ export default function Dashboard() {
             </div>
 
             {/* ─── Analytics Charts ─── */}
-            {/* Desktop version (hidden on mobile) */}
-            <div className="hidden md:block">
-                <DashboardAnalytics 
-                    domainData={domainDistribution}
-                    statusData={statusDistribution}
-                    timelineData={timelineData}
-                />
-            </div>
+            <DashboardAnalytics
+                domainData={domainDistribution}
+                statusData={statusDistribution}
+                timelineData={timelineData}
+            />
 
             {/* ─── Recent Submissions ─── */}
             <div className="space-y-4">
-                <h2 className="text-[11px] font-semibold text-zinc-500 tracking-widest uppercase font-[family-name:var(--font-body)]">Recent Submissions</h2>
+                <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[11px] font-mono font-semibold text-zinc-400 tracking-[0.2em] uppercase">
+                        Recent Submissions
+                    </h2>
+                    <Link
+                        href="/admin/submissions"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 hover:text-emerald-300 transition-colors"
+                    >
+                        <span>View all</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                </div>
                 <SubmissionsTable
                     submissions={recentSubmissions}
                     onUpdateStatus={handleUpdateStatus}
@@ -154,6 +175,6 @@ export default function Dashboard() {
                     hideSearchAndFilter={true}
                 />
             </div>
-        </div>
+        </motion.div>
     );
 }

@@ -79,25 +79,41 @@ export default function AnalyticsPage() {
 
     return (
         <div className="text-white w-full max-w-7xl mx-auto space-y-8 font-[family-name:var(--font-body)]">
-            <div className="flex flex-col space-y-2">
-                <h1 className="text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">Platform Analytics</h1>
-                <p className="text-zinc-400 tracking-wide text-sm flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Live metrics updating every 30s.
-                </p>
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-white/[0.06]">
+                <div className="flex items-start gap-3.5">
+                    <div className="w-1 h-11 rounded-full bg-gradient-to-b from-emerald-400 to-indigo-500 mt-0.5 shrink-0" />
+                    <div className="space-y-1">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-emerald-400/80 block">
+                            Telemetry &amp; Health
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-[family-name:var(--font-heading)]">
+                            Platform Analytics
+                        </h1>
+                        <p className="text-zinc-400 tracking-wide text-xs sm:text-sm">
+                            Real-time submission volume, user growth, and infrastructure telemetry.
+                        </p>
+                    </div>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 self-start sm:self-auto">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
+                        30s Auto-Sync
+                    </span>
+                </div>
             </div>
 
             {/* ─── Metric Cards ─── */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
                 {/* 1. User Statistics */}
-                <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+                <div className="bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden group hover:border-rose-400/25 transition-colors">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/45 to-transparent" />
                     <div className="absolute -right-4 -top-4 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-colors" />
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20">
-                            <Users className="w-5 h-5 text-rose-500" />
+                            <Users className="w-5 h-5 text-rose-400" />
                         </div>
-                        <h2 className="text-lg font-semibold tracking-wide">User Statistics</h2>
+                        <h2 className="text-base font-semibold tracking-wide">User Statistics</h2>
                     </div>
                     <div className="space-y-4">
                         <div className="flex justify-between items-end">
@@ -116,13 +132,14 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* 2. Submission Metrics */}
-                <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+                <div className="bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden group hover:border-indigo-400/25 transition-colors">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/45 to-transparent" />
                     <div className="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-colors" />
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20">
                             <Briefcase className="w-5 h-5 text-indigo-400" />
                         </div>
-                        <h2 className="text-lg font-semibold tracking-wide">Submissions</h2>
+                        <h2 className="text-base font-semibold tracking-wide">Submissions</h2>
                     </div>
                     <div className="space-y-4">
                         <div className="flex justify-between items-end">
@@ -131,7 +148,7 @@ export default function AnalyticsPage() {
                         </div>
                         <div className="flex justify-between items-end">
                             <span className="text-sm font-medium text-zinc-400">Pending Review</span>
-                            <span className="text-lg font-semibold font-mono text-amber-500">{data.submissions.pendingReview}</span>
+                            <span className="text-lg font-semibold font-mono text-amber-400">{data.submissions.pendingReview}</span>
                         </div>
                         <div className="flex justify-between items-end">
                             <span className="text-sm font-medium text-zinc-400">Approved</span>
@@ -141,13 +158,14 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* 3. Traffic / Platform Usage */}
-                <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+                <div className="bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden group hover:border-emerald-400/25 transition-colors">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/45 to-transparent" />
                     <div className="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-colors" />
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
-                            <TrendingUp className="w-5 h-5 text-emerald-500" />
+                            <TrendingUp className="w-5 h-5 text-emerald-400" />
                         </div>
-                        <h2 className="text-lg font-semibold tracking-wide">Platform Traffic</h2>
+                        <h2 className="text-base font-semibold tracking-wide">Platform Traffic</h2>
                     </div>
                     <div className="space-y-4">
                         <div className="flex justify-between items-end">
@@ -167,11 +185,12 @@ export default function AnalyticsPage() {
             </div>
 
             {/* ─── Charts Section ─── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
                 {/* Daily Submissions Line Chart */}
-                <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl">
-                    <div className="flex items-center justify-between mb-8">
+                <div className="relative overflow-hidden bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/35 to-transparent" />
+                    <div className="flex items-center justify-between mb-6">
                         <div>
                             <h3 className="font-semibold tracking-wide flex items-center gap-2">
                                 <LineChartIcon className="w-4 h-4 text-indigo-400" /> Daily Submissions
@@ -179,14 +198,14 @@ export default function AnalyticsPage() {
                             <p className="text-xs text-zinc-500 mt-1">Rolling 30 days of project request data</p>
                         </div>
                     </div>
-                    <div className="h-[250px] w-full">
+                    <div className="h-[240px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={data.charts.dailySubmissions} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
                                 <XAxis dataKey="date" stroke="#ffffff30" tick={{ fill: '#71717a', fontSize: 11 }} tickLine={false} axisLine={false} />
                                 <YAxis stroke="#ffffff30" tick={{ fill: '#71717a', fontSize: 11 }} tickLine={false} axisLine={false} />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: '#18181b', border: '1px solid #3f3f46', borderRadius: '8px', fontSize: '12px' }}
+                                    contentStyle={{ backgroundColor: '#090b12', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', fontSize: '12px' }}
                                     itemStyle={{ color: '#818cf8', fontWeight: 600 }}
                                 />
                                 <Line type="monotone" dataKey="count" name="Submissions" stroke="#818cf8" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#818cf8', stroke: '#111111', strokeWidth: 2 }} />
@@ -196,8 +215,9 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* Weekly Users Bar Chart */}
-                <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl">
-                    <div className="flex items-center justify-between mb-8">
+                <div className="relative overflow-hidden bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent" />
+                    <div className="flex items-center justify-between mb-6">
                         <div>
                             <h3 className="font-semibold tracking-wide flex items-center gap-2">
                                 <BarChart3 className="w-4 h-4 text-emerald-400" /> New User Registrations
@@ -205,18 +225,18 @@ export default function AnalyticsPage() {
                             <p className="text-xs text-zinc-500 mt-1">Rolling 4 weeks historical mapping</p>
                         </div>
                     </div>
-                    <div className="h-[250px] w-full">
+                    <div className="h-[240px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={data.charts.weeklyUsers} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
                                 <XAxis dataKey="week" stroke="#ffffff30" tick={{ fill: '#71717a', fontSize: 11 }} tickLine={false} axisLine={false} />
                                 <YAxis stroke="#ffffff30" tick={{ fill: '#71717a', fontSize: 11 }} tickLine={false} axisLine={false} />
                                 <Tooltip
-                                    contentStyle={{ backgroundColor: '#18181b', border: '1px solid #3f3f46', borderRadius: '8px', fontSize: '12px' }}
+                                    contentStyle={{ backgroundColor: '#090b12', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', fontSize: '12px' }}
                                     itemStyle={{ color: '#34d399', fontWeight: 600 }}
                                     cursor={{ fill: '#ffffff05' }}
                                 />
-                                <Bar dataKey="count" name="New Users" fill="#34d399" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="count" name="New Users" fill="#34d399" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -224,14 +244,15 @@ export default function AnalyticsPage() {
             </div>
 
             {/* ─── System Health ─── */}
-            <div className="bg-[#111111] border border-white/5 rounded-2xl p-6 shadow-2xl">
-                <div className="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
+            <div className="relative overflow-hidden bg-[#090b12]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                <div className="flex items-center gap-3 mb-6 border-b border-white/[0.06] pb-4">
                     <Activity className="w-5 h-5 text-indigo-400" />
-                    <h3 className="font-semibold tracking-wide">System & Infrastructure Health</h3>
+                    <h3 className="font-semibold tracking-wide">System &amp; Infrastructure Health</h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <div className="flex items-center gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div className="flex items-center gap-4 rounded-xl bg-black/40 border border-white/[0.06] p-4">
                         <div className={`p-2.5 rounded-lg border ${data.health.apiStatus === 'Online' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
                             {data.health.apiStatus === 'Online' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                         </div>
@@ -241,7 +262,7 @@ export default function AnalyticsPage() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 rounded-xl bg-black/40 border border-white/[0.06] p-4">
                         <div className={`p-2.5 rounded-lg border ${data.health.databaseStatus === 'Online' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
                             {data.health.databaseStatus === 'Online' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                         </div>
@@ -251,7 +272,7 @@ export default function AnalyticsPage() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 rounded-xl bg-black/40 border border-white/[0.06] p-4">
                         <div className="p-2.5 rounded-lg border bg-indigo-500/10 border-indigo-500/20 text-indigo-400">
                             <Clock className="w-5 h-5" />
                         </div>
