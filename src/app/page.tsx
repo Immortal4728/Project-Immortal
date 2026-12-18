@@ -140,10 +140,10 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="w-full relative"
             >
-              <div className="relative overflow-hidden bg-white/[0.04] backdrop-blur-2xl border border-white/15 rounded-2xl p-6 sm:p-8 md:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] text-left flex flex-col justify-center h-full">
+              <div className="relative overflow-hidden bg-white/[0.04] backdrop-blur-2xl border border-white/15 rounded-2xl p-5 sm:p-8 md:p-10 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] text-left flex flex-col justify-center h-full">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.07] via-transparent to-indigo-400/[0.04]" />
-                <h3 className="relative z-10 text-2xl sm:text-3xl font-bold text-white mb-3 sm:mb-4">Start Your Project</h3>
-                <p className="relative z-10 text-sm sm:text-lg text-zinc-400 font-[family-name:var(--font-body)] mb-6 sm:mb-10 leading-relaxed">
+                <h3 className="relative z-10 text-xl sm:text-3xl font-bold text-white mb-2.5 sm:mb-4">Start Your Project</h3>
+                <p className="relative z-10 text-sm sm:text-lg text-zinc-400 font-[family-name:var(--font-body)] mb-5 sm:mb-10 leading-relaxed">
                   Have an idea for a final-year project or a real-world software system?<br />
                   Submit your project request and our engineering team will review it and contact you with the next steps.
                 </p>
@@ -154,7 +154,7 @@ export default function Home() {
                 >
                   <Link
                     href="/start-project"
-                    className="w-full inline-block text-center py-4 sm:py-5 bg-white text-black font-bold text-base sm:text-lg rounded-[2rem] hover:bg-zinc-200 shadow-xl shadow-white/5 transition-all cursor-pointer"
+                    className="w-full inline-block text-center py-3.5 sm:py-5 bg-white text-black font-bold text-sm sm:text-lg rounded-full sm:rounded-[2rem] hover:bg-zinc-200 shadow-xl shadow-white/5 transition-all cursor-pointer"
                   >
                     Start Your Project Now
                   </Link>

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Space_Grotesk } from "next/font/google";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import { WebGLShader } from "@/frontend/components/ui/web-gl-shader";
 
@@ -138,7 +139,12 @@ export default function ProjectsPage() {
                 </div>
 
                 {/* Section Header */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-9 sm:mb-14">
+                <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55 }}
+                    className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-9 sm:mb-14"
+                >
                     <div>
                         <h1 className={`${spaceGrotesk.className} text-3xl sm:text-6xl font-bold tracking-tight leading-none`}>
                             <span className="text-white block">Featured</span>
@@ -148,7 +154,7 @@ export default function ProjectsPage() {
                     <p className="max-w-md text-xs sm:text-sm text-zinc-400 leading-relaxed">
                         An overview of production-grade systems, digital dashboards, and responsive web products engineered with modern stacks.
                     </p>
-                </div>
+                </motion.div>
 
                 {/* ═══════════════ PROJECTS GRID ═══════════════ */}
                 <div>
@@ -157,14 +163,19 @@ export default function ProjectsPage() {
                     </span>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                        {notableProjects.map((project) => (
-                            <div
+                        {notableProjects.map((project, idx) => (
+                            <motion.div
                                 key={project.title}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.12 }}
+                                whileTap={{ scale: 0.985 }}
+                                transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
                                 className="group rounded-xl border border-white/10 bg-[#08090e]/85 backdrop-blur-md overflow-hidden flex flex-col justify-between hover:border-indigo-400/35 transition-colors"
                             >
                                 <div>
                                     {/* Card Preview Header */}
-                                    <div className="relative h-40 sm:h-44 bg-gradient-to-br from-zinc-900 via-[#111118] to-black border-b border-white/10 p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden">
+                                    <div className="relative h-36 sm:h-44 bg-gradient-to-br from-zinc-900 via-[#111118] to-black border-b border-white/10 p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden">
                                         {project.image && (
                                             <Image
                                                 src={project.image}
@@ -235,7 +246,7 @@ export default function ProjectsPage() {
                                         </a>
                                     )}
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 </div>

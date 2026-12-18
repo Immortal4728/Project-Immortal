@@ -318,10 +318,10 @@ export default function AboutStage({
             whileHover={{ y: -6, scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 90, damping: 20, mass: 1.3 }}
-            className={`relative group cursor-pointer w-full ${large ? "max-w-[270px] sm:max-w-[360px] lg:max-w-[430px]" : "max-w-[270px] sm:max-w-[330px]"}`}
+            className={`relative group cursor-pointer w-full ${large ? "max-w-[235px] sm:max-w-[360px] lg:max-w-[430px]" : "max-w-[235px] sm:max-w-[330px]"}`}
         >
             {/* Hover & Ambient Rim Glow */}
-            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-white/25 via-white/10 to-white/25 blur-md opacity-35 group-hover:opacity-80 transition-opacity duration-500 pointer-events-none" />
+            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-white/25 via-white/10 to-white/25 blur-md opacity-45 sm:opacity-35 animate-pulse sm:animate-none group-hover:opacity-80 transition-opacity duration-500 pointer-events-none" />
 
             <div className="relative h-full rounded-2xl bg-zinc-950/90 border border-white/15 group-hover:border-white/40 p-2.5 sm:p-3 pb-3 sm:pb-4 backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.85)] flex flex-col transition-colors duration-300">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
@@ -436,18 +436,18 @@ export default function AboutStage({
                                         initial={{ opacity: 0, y: -260, rotate: -6 }}
                                         animate={{ opacity: 1, y: 0, rotate: 0 }}
                                         transition={{ ...TOY_SPRING, delay: 0.34 }}
-                                        className="flex-1 rounded-2xl bg-[#08090e]/80 border border-white/10 backdrop-blur-xl p-5 sm:p-7 flex flex-col justify-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                                        className="flex-1 rounded-xl sm:rounded-2xl bg-[#08090e]/80 border border-white/10 backdrop-blur-xl p-4 sm:p-7 flex flex-col justify-center shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
                                     >
-                                        <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400 mb-2.5 sm:mb-3 block">
+                                        <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400 mb-2 sm:mb-3 block">
                                             01 / Founder
                                         </span>
-                                        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.15] text-white mb-3 sm:mb-4 font-[family-name:var(--font-heading)]">
+                                        <h2 className="text-xl sm:text-3xl font-bold tracking-tight leading-[1.15] text-white mb-2 sm:mb-4 font-[family-name:var(--font-heading)]">
                                             Architecting
                                             <span className="block text-zinc-400">
                                                 Project Immortal.
                                             </span>
                                         </h2>
-                                        <p className="text-sm text-zinc-400 leading-relaxed font-[family-name:var(--font-body)]">
+                                        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-[family-name:var(--font-body)]">
                                             Founder &amp; Lead Full-Stack Developer building modern project workflow systems with Java, Spring Boot, Next.js &amp; PostgreSQL.
                                         </p>
                                     </motion.div>
@@ -496,13 +496,13 @@ export default function AboutStage({
                                         initial={{ opacity: 0, y: -260, rotate: 6 }}
                                         animate={{ opacity: 1, y: 0, rotate: 0 }}
                                         transition={{ ...TOY_SPRING, delay: 0.44 }}
-                                        className="flex-1 rounded-2xl bg-[#08090e]/80 border border-white/10 backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                                        className="flex-1 rounded-xl sm:rounded-2xl bg-[#08090e]/80 border border-white/10 backdrop-blur-xl p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
                                     >
                                         <div>
-                                            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400 mb-2 sm:mb-2.5 block">
+                                            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400 mb-1.5 sm:mb-2.5 block">
                                                 02 / Engineering Focus
                                             </span>
-                                            <p className="text-sm text-zinc-300 leading-relaxed font-[family-name:var(--font-body)]">
+                                            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-[family-name:var(--font-body)]">
                                                 Designing production backend architectures, multi-portal student &amp; developer systems, and resilient cloud platforms.
                                             </p>
                                         </div>
@@ -616,10 +616,11 @@ export default function AboutStage({
 
                                 {/* Work Experience */}
                                 <motion.div
-                                    initial={{ opacity: 0, x: 50, filter: "blur(8px)" }}
-                                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                                    transition={{ duration: 0.85, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                                    className="rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-4"
+                                    initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                                    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                                    className="rounded-xl sm:rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3 sm:space-y-4"
                                 >
                                     <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-zinc-300">
                                         <Briefcase className="w-4 h-4 text-zinc-400" /> Work Experience
@@ -654,10 +655,11 @@ export default function AboutStage({
 
                                 {/* Education */}
                                 <motion.div
-                                    initial={{ opacity: 0, x: 50, filter: "blur(8px)" }}
-                                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                                    transition={{ duration: 0.85, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                                    className="rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
+                                    initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                                    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                                    className="rounded-xl sm:rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
                                 >
                                     <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-zinc-300">
                                         <GraduationCap className="w-4 h-4 text-zinc-400" /> Education
@@ -679,10 +681,11 @@ export default function AboutStage({
 
                                 {/* Certifications */}
                                 <motion.div
-                                    initial={{ opacity: 0, x: 50, filter: "blur(8px)" }}
-                                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                                    transition={{ duration: 0.85, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                                    className="rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
+                                    initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                                    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                                    className="rounded-xl sm:rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
                                 >
                                     <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-zinc-300">
                                         <Award className="w-4 h-4 text-zinc-400" /> Certifications
@@ -707,10 +710,11 @@ export default function AboutStage({
 
                                 {/* Technical Skills */}
                                 <motion.div
-                                    initial={{ opacity: 0, x: 50, filter: "blur(8px)" }}
-                                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                                    transition={{ duration: 0.85, delay: 1.3, ease: [0.16, 1, 0.3, 1] }}
-                                    className="rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
+                                    initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                                    whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                                    className="rounded-xl sm:rounded-2xl bg-[#08090e]/85 border border-white/10 backdrop-blur-xl p-4 sm:p-6 space-y-3"
                                 >
                                     <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-zinc-300">
                                         <Code2 className="w-4 h-4 text-zinc-400" /> Technical Skills

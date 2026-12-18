@@ -87,7 +87,7 @@ export default function Services() {
                 </motion.div>
 
                 {/* Architectural Bento Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-6 gap-4 lg:gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
                     {domains.map((domain, idx) => {
                         const Icon = domain.icon;
 
@@ -96,9 +96,10 @@ export default function Services() {
                                 key={domain.title}
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, margin: "-60px" }}
-                                transition={{ duration: 0.55, delay: idx * 0.06 }}
-                                className={`${domain.span} group relative rounded-2xl bg-white/[0.04] border border-white/15 backdrop-blur-2xl p-5 sm:p-7 lg:p-8 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-indigo-400/35 hover:bg-white/[0.06] transition-all duration-400`}
+                                viewport={{ once: true, margin: "-40px" }}
+                                whileTap={{ scale: 0.985 }}
+                                transition={{ duration: 0.5, delay: idx * 0.05 }}
+                                className={`${domain.span} group relative rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/15 backdrop-blur-2xl p-4 sm:p-7 lg:p-8 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-indigo-400/35 hover:bg-white/[0.06] transition-all duration-400`}
                             >
                                 {/* Subtle Glass Specular Sheen */}
                                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.07] via-transparent to-indigo-400/[0.04]" />
@@ -109,17 +110,22 @@ export default function Services() {
                                 {/* Subtle corner glow */}
                                 <div className="pointer-events-none absolute -right-12 -top-12 w-36 h-36 rounded-full bg-indigo-400/[0.04] blur-2xl group-hover:bg-indigo-400/[0.09] transition-colors duration-500" />
 
-                                <div className="relative z-10 flex flex-col gap-3.5 sm:gap-5">
-                                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0b0c14] border border-white/10 flex items-center justify-center group-hover:border-indigo-400/35 group-hover:bg-indigo-400/10 transition-all duration-300">
-                                        <Icon className="w-5 h-5 text-indigo-300/85 group-hover:text-indigo-200 transition-colors" />
+                                <div className="relative z-10 flex flex-col gap-2.5 sm:gap-5">
+                                    <div className="flex items-center gap-3 sm:block">
+                                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#0b0c14] border border-white/10 flex items-center justify-center shrink-0 group-hover:border-indigo-400/35 group-hover:bg-indigo-400/10 transition-all duration-300">
+                                            <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-300/85 group-hover:text-indigo-200 transition-colors" />
+                                        </div>
+                                        <h3 className="sm:hidden text-base font-bold text-white tracking-tight leading-snug">
+                                            {domain.title}
+                                        </h3>
                                     </div>
 
                                     <div>
-                                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-white tracking-tight mb-1.5 sm:mb-2.5">
+                                        <h3 className="hidden sm:block text-xl lg:text-2xl font-bold text-white tracking-tight mb-2.5">
                                             {domain.title}
                                         </h3>
 
-                                        <p className="text-sm text-zinc-400 leading-relaxed font-[family-name:var(--font-body)]">
+                                        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-[family-name:var(--font-body)]">
                                             {domain.description}
                                         </p>
                                     </div>

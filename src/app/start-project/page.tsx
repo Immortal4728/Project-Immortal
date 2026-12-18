@@ -130,7 +130,7 @@ export default function StartProjectPage() {
                             </p>
                         </div>
 
-                        <div className="space-y-2.5 sm:space-y-3 pt-1 sm:pt-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:gap-3 pt-1 sm:pt-2">
                             {[
                                 {
                                     icon: Layers,
@@ -147,21 +147,24 @@ export default function StartProjectPage() {
                                     title: "Fast Response",
                                     desc: "Approval credentials & kickoff schedule sent directly by email.",
                                 },
-                            ].map((item) => {
+                            ].map((item, idx) => {
                                 const Icon = item.icon;
                                 return (
-                                    <div
+                                    <motion.div
                                         key={item.title}
-                                        className="flex items-start gap-3.5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl p-3.5 sm:p-4"
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.45, delay: idx * 0.08 }}
+                                        className="flex items-start gap-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl p-3 sm:p-4"
                                     >
-                                        <div className="w-9 h-9 rounded-xl bg-[#0b0c14] border border-white/10 flex items-center justify-center shrink-0">
+                                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-[#0b0c14] border border-white/10 flex items-center justify-center shrink-0">
                                             <Icon className="w-4 h-4 text-indigo-300" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-semibold text-white">{item.title}</p>
-                                            <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">{item.desc}</p>
+                                            <p className="text-xs sm:text-sm font-semibold text-white">{item.title}</p>
+                                            <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5 leading-relaxed">{item.desc}</p>
                                         </div>
-                                    </div>
+                                    </motion.div>
                                 );
                             })}
                         </div>

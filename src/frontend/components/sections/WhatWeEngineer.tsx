@@ -53,11 +53,17 @@ export default function GrowthStory() {
             <div className="relative mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 items-center gap-10 md:gap-16 lg:gap-24">
 
                 {/* LEFT SIDE - Task Loop with Vertical Bar */}
-                <div className="relative w-full max-w-lg mx-auto lg:mx-0">
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.65 }}
+                    className="relative w-full max-w-lg mx-auto lg:mx-0"
+                >
                     <Card className="relative overflow-hidden border-white/15 bg-white/[0.04] backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] rounded-2xl sm:rounded-3xl">
                         {/* Subtle Glass Specular Sheen */}
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.07] via-transparent to-indigo-400/[0.04]" />
-                        <CardContent className="relative h-[340px] sm:h-[420px] md:h-[480px] p-0 overflow-hidden">
+                        <CardContent className="relative h-[265px] sm:h-[420px] md:h-[480px] p-0 overflow-hidden">
                             {/* Scrollable Container with transparent edge fade mask */}
                             <div
                                 className="relative h-full overflow-hidden"
@@ -102,10 +108,16 @@ export default function GrowthStory() {
                             </div>
                         </CardContent>
                     </Card>
-                </div>
+                </motion.div>
 
                 {/* RIGHT SIDE - Content */}
-                <div className="space-y-6 md:space-y-10 lg:pl-10">
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.65, delay: 0.1 }}
+                    className="space-y-5 md:space-y-10 lg:pl-10"
+                >
                     <div className="inline-flex">
                         <Badge variant="outline" className="px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-indigo-300 border-indigo-400/25 bg-indigo-400/[0.06]">
                             Capabilities
@@ -124,7 +136,7 @@ export default function GrowthStory() {
                         <Badge className="px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium bg-[#0b0c14] border border-white/10 text-zinc-200 hover:border-indigo-400/35 hover:bg-[#111320] transition-colors">Secure Architecture</Badge>
                         <Badge className="px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium bg-[#0b0c14] border border-white/10 text-zinc-200 hover:border-indigo-400/35 hover:bg-[#111320] transition-colors">Zero-downtime</Badge>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

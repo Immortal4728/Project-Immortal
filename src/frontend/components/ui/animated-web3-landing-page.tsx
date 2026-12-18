@@ -154,24 +154,24 @@ export function Web3HeroAnimated() {
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 1.6 }}
-                        className="mt-4 sm:mt-8 flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center justify-center gap-3 sm:gap-5 px-2 sm:px-0"
+                        className="mt-3 sm:mt-8 flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-5 px-2 sm:px-0"
                     >
-                        <MagneticButton className="w-full sm:w-auto">
+                        <MagneticButton>
                             <Link
                                 href="/start-project"
-                                className="group relative w-full sm:w-auto text-center rounded-[2rem] bg-white px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-black hover:bg-zinc-200 transition shadow-[0_0_40px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.35)] active:scale-95 inline-block transform transition-all duration-300"
+                                className="group relative text-center rounded-full sm:rounded-[2rem] bg-white px-5 sm:px-8 py-3 sm:py-4 text-xs sm:text-base font-bold text-black hover:bg-zinc-200 transition shadow-[0_0_40px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.35)] active:scale-95 inline-block transform transition-all duration-300 whitespace-nowrap"
                             >
                                 Start Your Project
                             </Link>
                         </MagneticButton>
 
-                        <MagneticButton className="w-full sm:w-auto">
+                        <MagneticButton>
                             <Link
                                 href="/projects"
-                                className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[2rem] border border-white/15 bg-white/[0.04] px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5"
+                                className="group relative inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full sm:rounded-[2rem] border border-white/15 bg-white/[0.04] px-5 sm:px-8 py-3 sm:py-4 text-xs sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5 whitespace-nowrap"
                             >
                                 <span>View Architecture</span>
-                                <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                             </Link>
                         </MagneticButton>
                     </motion.div>

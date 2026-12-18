@@ -36,7 +36,56 @@ export default function WhyUsPage() {
                 </section>
 
                 {/* 2. CORE DIFFERENCES */}
-                {/* Hidden on mobile */}
+                {/* Mobile animated compact version */}
+                <section className="md:hidden w-full space-y-5">
+                    <motion.h2
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.5 }}
+                        className="text-3xl font-bold text-center tracking-[-0.02em] leading-[1.08] transform-gpu bg-gradient-to-br from-white via-gray-100 to-gray-400 bg-clip-text text-transparent"
+                    >
+                        Core Differences
+                    </motion.h2>
+
+                    <div className="grid grid-cols-1 gap-3">
+                        {[
+                            {
+                                title: "Real Engineering Systems",
+                                description: "Projects are built like real software products, not tutorial demos."
+                            },
+                            {
+                                title: "Production Deployments",
+                                description: "Applications are deployed and tested in real environments."
+                            },
+                            {
+                                title: "Scalable Architecture",
+                                description: "Systems are designed with clean backend architecture and scalability."
+                            },
+                            {
+                                title: "Industry-Level Guidance",
+                                description: "Students receive guidance similar to real engineering teams."
+                            }
+                        ].map((item, i) => (
+                            <motion.div
+                                key={item.title}
+                                initial={{ opacity: 0, y: 16 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                whileTap={{ scale: 0.985 }}
+                                transition={{ duration: 0.45, delay: i * 0.06 }}
+                                className="rounded-xl bg-[#08090e]/85 border border-white/10 p-4"
+                            >
+                                <h3 className="text-base font-bold text-white tracking-tight mb-1">{item.title}</h3>
+                                <p className="text-xs text-zinc-400 font-[family-name:var(--font-body)] leading-relaxed">
+                                    {item.description}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Desktop version */}
                 <section className="hidden md:block w-full space-y-12">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
@@ -103,7 +152,7 @@ export default function WhyUsPage() {
                     </motion.h2>
 
                     {/* Mobile flow version */}
-                    <div className="block md:hidden space-y-6 pb-6 px-1">
+                    <div className="block md:hidden space-y-5 pb-6 px-1">
                         {[
                             {
                                 title: "Idea",
@@ -118,7 +167,14 @@ export default function WhyUsPage() {
                                 description: "We develop, test, and containerize the application for secure deployment into real environments."
                             }
                         ].map((item, i) => (
-                            <div key={item.title} className="flex items-start gap-4 relative">
+                            <motion.div
+                                key={item.title}
+                                initial={{ opacity: 0, x: -16 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                transition={{ duration: 0.45, delay: i * 0.1 }}
+                                className="flex items-start gap-4 relative"
+                            >
                                 {/* Flow line connecting steps */}
                                 {i !== 2 && (
                                     <div className="absolute top-8 left-[15px] w-[2px] h-[calc(100%+1rem)] bg-indigo-400/20 z-0" />
@@ -126,13 +182,13 @@ export default function WhyUsPage() {
                                 <div className="w-8 h-8 shrink-0 flex items-center justify-center rounded-full bg-indigo-300 text-black font-bold text-sm relative z-10 shadow-[0_0_15px_rgba(165,180,252,0.3)]">
                                     {i + 1}
                                 </div>
-                                <div className="flex-1 rounded-2xl bg-[#08090e]/85 border border-white/10 p-4">
+                                <div className="flex-1 rounded-xl bg-[#08090e]/85 border border-white/10 p-4">
                                     <h3 className="font-bold text-white text-base tracking-tight mb-1">{item.title}</h3>
-                                    <p className="text-sm text-zinc-400 font-[family-name:var(--font-body)] leading-relaxed">
+                                    <p className="text-xs text-zinc-400 font-[family-name:var(--font-body)] leading-relaxed">
                                         {item.description}
                                     </p>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
 
