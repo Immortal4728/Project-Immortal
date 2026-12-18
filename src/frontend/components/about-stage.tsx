@@ -456,11 +456,11 @@ export default function AboutStage({
                                         initial={{ opacity: 0, y: -120, rotate: 4 }}
                                         animate={{ opacity: 1, y: 0, rotate: 0 }}
                                         transition={{ ...TOY_SPRING, delay: 0.54 }}
-                                        className="flex flex-row gap-2.5 sm:gap-3"
+                                        className="flex flex-wrap sm:flex-nowrap gap-2.5 sm:gap-3"
                                     >
                                         <Link
                                             href="/projects"
-                                            className="flex-1 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs sm:text-sm px-4 sm:px-6 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(255,255,255,0.16)] transition-all flex items-center justify-center gap-2 group"
+                                            className="flex-1 min-w-[140px] min-h-[44px] sm:min-h-0 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs sm:text-sm px-4 sm:px-6 py-3 sm:py-3.5 shadow-[0_0_30px_rgba(255,255,255,0.16)] transition-all flex items-center justify-center gap-2 group"
                                         >
                                             <span>See Projects</span>
                                             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -469,7 +469,7 @@ export default function AboutStage({
                                             href="https://github.com/immortal4728"
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 hover:border-white/30 backdrop-blur-xl text-white font-semibold text-xs sm:text-sm px-5 sm:px-6 py-3 sm:py-3.5 transition-all flex items-center justify-center gap-2 shrink-0"
+                                            className="min-h-[44px] sm:min-h-0 flex-1 sm:flex-none rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 hover:border-white/30 backdrop-blur-xl text-white font-semibold text-xs sm:text-sm px-5 sm:px-6 py-3 sm:py-3.5 transition-all flex items-center justify-center gap-2 shrink-0"
                                         >
                                             <Github className="w-4 h-4 text-zinc-300" />
                                             <span>GitHub</span>
@@ -628,7 +628,7 @@ export default function AboutStage({
                                     <div className="grid grid-cols-1 gap-4">
                                         {EXPERIENCE.map((exp, expIdx) => (
                                             <div key={exp.company} className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-2">
-                                                <div className="flex items-start justify-between gap-2">
+                                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-2">
                                                     <div>
                                                         <h3 className="text-sm font-bold text-white">
                                                             <TypewriterText text={exp.role} delay={1100 + expIdx * 350} speed={20} />
@@ -666,7 +666,7 @@ export default function AboutStage({
                                     </div>
                                     <div className="space-y-2.5">
                                         {EDUCATION.map((edu, eduIdx) => (
-                                            <div key={edu.degree} className="flex items-start justify-between gap-3 border-b border-white/5 pb-2.5 last:border-0 last:pb-0">
+                                            <div key={edu.degree} className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 border-b border-white/5 pb-2.5 last:border-0 last:pb-0">
                                                 <div>
                                                     <p className="text-xs font-semibold text-white">
                                                         <TypewriterText text={edu.degree} delay={1500 + eduIdx * 200} speed={16} />

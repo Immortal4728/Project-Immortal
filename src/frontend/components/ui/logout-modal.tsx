@@ -56,16 +56,16 @@ export function LogoutModal({ isOpen, onClose, onConfirm }: LogoutModalProps) {
                     </p>
                 </div>
 
-                <div className="px-6 py-4 bg-white/[0.02] border-t border-white/[0.08] flex items-center justify-end gap-3 font-[family-name:var(--font-body)]">
+                <div className="px-6 py-4 bg-white/[0.02] border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 font-[family-name:var(--font-body)]">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors focus:outline-none focus:ring-2 focus:ring-white/[0.2]"
+                        className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors focus:outline-none focus:ring-2 focus:ring-white/[0.2]"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={onConfirm}
-                        className="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+                        className="min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
                     >
                         Sign Out
                     </button>

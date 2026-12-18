@@ -197,8 +197,9 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                 </Link>
 
                 <div className="join">
-                    <Link href="/">
-                        Back to Studio
+                    <Link href="/" className="whitespace-nowrap">
+                        <span className="hidden min-[380px]:inline">Back to Studio</span>
+                        <span className="min-[380px]:hidden">Back</span>
                         <Icon name="arrow" />
                     </Link>
                 </div>

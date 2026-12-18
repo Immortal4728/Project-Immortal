@@ -221,13 +221,13 @@ export default function ProjectsPage() {
                                 </div>
 
                                 {/* Card Footer */}
-                                <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-wider">
+                                <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider">
                                     {project.githubUrl ? (
                                         <a
                                             href={project.githubUrl}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors"
+                                            className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-zinc-400 hover:text-white transition-colors"
                                         >
                                             <Github className="w-3.5 h-3.5" /> GITHUB REPO
                                         </a>
@@ -240,7 +240,7 @@ export default function ProjectsPage() {
                                             href={project.liveUrl}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200 font-semibold transition-colors"
+                                            className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 text-indigo-300 hover:text-indigo-200 font-semibold transition-colors"
                                         >
                                             LAUNCH APP <ArrowUpRight className="w-3.5 h-3.5" />
                                         </a>

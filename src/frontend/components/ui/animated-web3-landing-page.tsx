@@ -118,7 +118,7 @@ export function Web3HeroAnimated() {
                     >
                         <Link
                             href="/about"
-                            className="group relative inline-flex items-center gap-2 sm:gap-3 rounded-full bg-white/[0.05] px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium tracking-wide text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-white/[0.09] hover:ring-white/25 transition-all duration-300 font-[family-name:var(--font-body)] whitespace-nowrap max-w-full"
+                            className="group relative inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2 gap-y-1 sm:gap-3 rounded-full bg-white/[0.05] px-3 sm:px-4 py-1.5 text-[10px] min-[360px]:text-[11px] sm:text-xs font-medium tracking-wide text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-white/[0.09] hover:ring-white/25 transition-all duration-300 font-[family-name:var(--font-body)] sm:whitespace-nowrap max-w-full"
                         >
                             <span className="relative flex h-2 w-2 shrink-0">
                                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
@@ -133,7 +133,7 @@ export function Web3HeroAnimated() {
                         </Link>
                     </motion.div>
 
-                    <h1 className="text-[1.9rem] sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-[-0.02em] leading-[1.06] sm:leading-[1.02] bg-gradient-to-br from-white via-gray-100 to-gray-300 bg-clip-text text-transparent min-h-[76px] sm:min-h-[120px] md:min-h-[144px] lg:min-h-[196px]">
+                    <h1 className="text-[1.68rem] min-[360px]:text-[1.9rem] sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-[-0.02em] leading-[1.08] sm:leading-[1.02] bg-gradient-to-br from-white via-gray-100 to-gray-300 bg-clip-text text-transparent min-h-[72px] sm:min-h-[120px] md:min-h-[144px] lg:min-h-[196px]">
                         {displayText.substring(0, 20)}
                         <br />
                         <span className="bg-gradient-to-r from-gray-400 via-gray-300 to-gray-500 bg-clip-text text-transparent">
@@ -154,21 +154,21 @@ export function Web3HeroAnimated() {
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 1.6 }}
-                        className="mt-3 sm:mt-8 flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-5 px-2 sm:px-0"
+                        className="mt-3 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-5 w-full max-w-[270px] sm:max-w-none sm:w-auto px-2 sm:px-0"
                     >
-                        <MagneticButton>
+                        <MagneticButton className="w-full sm:w-auto">
                             <Link
                                 href="/start-project"
-                                className="group relative text-center rounded-full sm:rounded-[2rem] bg-white px-5 sm:px-8 py-3 sm:py-4 text-xs sm:text-base font-bold text-black hover:bg-zinc-200 transition shadow-[0_0_40px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.35)] active:scale-95 inline-block transform transition-all duration-300 whitespace-nowrap"
+                                className="group relative w-full sm:w-auto text-center rounded-full sm:rounded-[2rem] bg-white px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-black hover:bg-zinc-200 transition shadow-[0_0_40px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.35)] active:scale-95 inline-flex items-center justify-center sm:inline-block transform transition-all duration-300 whitespace-nowrap"
                             >
                                 Start Your Project
                             </Link>
                         </MagneticButton>
 
-                        <MagneticButton>
+                        <MagneticButton className="w-full sm:w-auto">
                             <Link
                                 href="/projects"
-                                className="group relative inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full sm:rounded-[2rem] border border-white/15 bg-white/[0.04] px-5 sm:px-8 py-3 sm:py-4 text-xs sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5 whitespace-nowrap"
+                                className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full sm:rounded-[2rem] border border-white/15 bg-white/[0.04] px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5 whitespace-nowrap"
                             >
                                 <span>View Architecture</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />

@@ -136,12 +136,14 @@ export function Footer() {
                                     {section.label}
                                 </h3>
 
-                                <ul className="mt-3 sm:mt-4 space-y-2 text-xs sm:text-sm text-white/60">
+                                <ul className="mt-3 sm:mt-4 space-y-2.5 sm:space-y-2 text-xs sm:text-sm text-white/60">
                                     {section.links.map((link) => (
                                         <li key={link.title}>
                                             <a
                                                 href={link.href}
-                                                className="hover:text-white inline-flex items-start gap-1.5 transition-all duration-300 break-all sm:break-normal"
+                                                className={`hover:text-white inline-flex items-start gap-1.5 py-0.5 sm:py-0 transition-all duration-300 ${
+                                                    link.href.startsWith("mailto:") ? "break-all sm:break-normal" : "break-words"
+                                                }`}
                                             >
                                                 {link.icon && (
                                                     <link.icon className="size-3.5 sm:size-4 shrink-0 mt-0.5" />

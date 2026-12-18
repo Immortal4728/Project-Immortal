@@ -315,7 +315,7 @@ export default function StartProjectPage() {
                                                             key={item}
                                                             type="button"
                                                             onClick={() => setDomain(item)}
-                                                            className={`px-3 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-medium border transition-all cursor-pointer ${
+                                                            className={`px-3 sm:px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-[11px] sm:text-xs font-medium border transition-all cursor-pointer ${
                                                                 selected
                                                                     ? "bg-indigo-400/15 border-indigo-400/60 text-white shadow-[0_0_20px_rgba(129,140,248,0.2)]"
                                                                     : "bg-black/40 border-white/10 text-zinc-400 hover:text-white hover:border-white/25"
@@ -373,7 +373,7 @@ export default function StartProjectPage() {
                                         disabled={loading}
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
-                                        className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-sm shadow-[0_0_30px_rgba(255,255,255,0.18)] transition-all disabled:opacity-55 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+                                        className="w-full sm:w-auto min-h-[48px] sm:min-h-0 px-6 sm:px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-sm shadow-[0_0_30px_rgba(255,255,255,0.18)] transition-all disabled:opacity-55 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         {loading ? (
                                             <>
