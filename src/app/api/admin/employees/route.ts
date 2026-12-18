@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 // Root admin emails — these accounts are managed via the Admin Profile page,
 // not the Users Management page. They are excluded from the employee list.

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Folder, Clock, CheckCircle, XCircle } from "lucide-react";
-import Alert from "@/components/ui/alert";
-import { StatsCard } from "@/components/admin/StatsCard";
-import { SubmissionsTable, TableSubmission } from "@/components/admin/SubmissionsTable";
-import { DashboardAnalytics } from "@/components/admin/dashboard-analytics";
-import { AdminDashboardSkeleton } from "@/components/ui/dashboard-skeletons";
+import Alert from "@/frontend/components/ui/alert";
+import { StatsCard } from "@/frontend/components/admin/StatsCard";
+import { SubmissionsTable, TableSubmission } from "@/frontend/components/admin/SubmissionsTable";
+import { DashboardAnalytics } from "@/frontend/components/admin/dashboard-analytics";
+import { AdminDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
 
 type Analytics = {
     total: number;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { query } from "@/database/db";
+import { getSupabaseAdmin } from "@/database/supabase-admin";
 
 const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".ppt", ".pptx", ".txt", ".zip"];
 const VALID_DOC_TYPES = ["record", "ppt", "viva", "notes"];

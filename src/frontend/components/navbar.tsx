@@ -52,19 +52,19 @@ export default function Navbar() {
     ];
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 font-[family-name:var(--font-heading)]">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 sm:py-5">
-                <div className="flex items-center justify-between rounded-full bg-black/50 backdrop-blur-2xl border border-white/5 shadow-[0_4px_30px_rgba(0,0,0,0.3)] px-4 sm:px-8 py-3 sm:py-4">
+        <header className="absolute top-0 left-0 right-0 z-[100] transition-all duration-300 font-[family-name:var(--font-heading)]">
+            <div className="mx-auto max-w-7xl px-3 sm:px-6 py-3 sm:py-5">
+                <div className="flex items-center justify-between rounded-full bg-black/50 backdrop-blur-2xl border border-white/5 shadow-[0_4px_30px_rgba(0,0,0,0.3)] px-4 sm:px-8 py-2.5 sm:py-4">
                     {/* Logo + Name */}
-                    <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                         <Image
                             src="/company-logo.png"
                             alt="Project Immortal"
                             width={40}
                             height={40}
-                            className="drop-shadow-lg w-8 h-8 sm:w-10 sm:h-10"
+                            className="drop-shadow-lg w-8 h-8 sm:w-10 sm:h-10 shrink-0"
                         />
-                        <span className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                        <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent whitespace-nowrap">
                             Project Immortal
                         </span>
                     </div>
@@ -128,21 +128,21 @@ export default function Navbar() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -10, scale: 0.97 }}
                             transition={{ duration: 0.2, ease: "easeOut" }}
-                            className="lg:hidden mt-3 rounded-2xl bg-black/80 backdrop-blur-2xl border border-white/10 shadow-[0_8px_40px_rgba(0,0,0,0.5)] overflow-hidden"
+                            className="lg:hidden mt-3 rounded-2xl bg-black/90 backdrop-blur-2xl border border-white/10 shadow-[0_8px_40px_rgba(0,0,0,0.5)] overflow-hidden"
                         >
-                            <nav className="flex flex-col py-3">
+                            <nav className="flex flex-col py-2.5 sm:py-3">
                                 {navItems.map((item) => (
                                     <Link
                                         key={item.name}
                                         href={item.href}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="px-6 py-3.5 text-base font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors active:bg-white/10"
+                                        className="px-6 py-3 text-sm sm:text-base font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors active:bg-white/10"
                                     >
                                         {item.name}
                                     </Link>
                                 ))}
                             </nav>
-                            <div className="border-t border-white/5 px-6 py-4 flex flex-col gap-3">
+                            <div className="sm:hidden border-t border-white/5 px-5 py-4 flex flex-col gap-2.5">
                                 <a
                                     href="/student/login"
                                     onClick={() => setMobileMenuOpen(false)}

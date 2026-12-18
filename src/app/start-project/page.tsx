@@ -2,11 +2,21 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import Alert from "@/components/ui/alert";
-import { useRouter } from "next/navigation";
+import { ArrowRight, CheckCircle2, Layers, ShieldCheck, Clock } from "lucide-react";
+import Alert from "@/frontend/components/ui/alert";
+import { WebGLShader } from "@/frontend/components/ui/web-gl-shader";
+
+const DOMAINS = [
+    "AI / Machine Learning",
+    "Fullstack Web Application",
+    "Mobile Application",
+    "Blockchain",
+    "IoT System",
+    "Cloud Platform",
+    "Other",
+];
 
 export default function StartProjectPage() {
-    const router = useRouter();
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
@@ -48,19 +58,6 @@ export default function StartProjectPage() {
             return;
         }
 
-        // Extra safety: prevent completely empty meaningful submission
-        if (
-            !name.trim() &&
-            !email.trim() &&
-            !phone.trim() &&
-            !projectTitle.trim() &&
-            !domain &&
-            !description.trim()
-        ) {
-            setError("Please provide some information before submitting.");
-            return;
-        }
-
         setLoading(true);
         setError("");
         setSuccess(false);
@@ -83,7 +80,6 @@ export default function StartProjectPage() {
 
             if (res.ok || data.success) {
                 setSuccess(true);
-                // Reset form
                 setName("");
                 setEmail("");
                 setPhone("");
@@ -94,236 +90,307 @@ export default function StartProjectPage() {
             } else {
                 setError(data.message || "Something went wrong. Please try again.");
             }
-        } catch (err) {
+        } catch {
             setError("Network error. Please check your connection and try again.");
         } finally {
             setLoading(false);
         }
     };
 
+    const inputClass =
+        "w-full bg-black/45 border border-white/10 rounded-xl px-4 py-3 text-base md:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/15 transition-all duration-200";
+
     return (
-        <div className="bg-black text-white min-h-screen flex flex-col font-[family-name:var(--font-heading)] selection:bg-white/10">
-            <main className="flex-grow flex flex-col items-center pt-28 md:pt-36 pb-24 px-6 md:px-12 lg:px-16 w-full max-w-6xl mx-auto space-y-16 md:space-y-20">
+        <div className="bg-transparent text-white min-h-screen relative overflow-x-clip pt-24 md:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 md:px-10 selection:bg-indigo-400 selection:text-black">
+            <WebGLShader />
 
-                {/* Hero */}
-                <section className="text-center space-y-6 max-w-4xl mx-auto">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 25 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
-                        className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white"
-                    >
-                        Start Your Project
-                    </motion.h1>
+            {/* Subtle Obsidian Scrim */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_40%,rgba(6,7,12,0.55)_0%,rgba(6,7,12,0.92)_100%)]" />
 
-                    <motion.p
-                        initial={{ opacity: 0, y: 25 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-                        className="text-lg md:text-xl text-zinc-400 max-w-3xl mx-auto leading-relaxed"
-                    >
-                        Submit your project request and our engineering team will review your idea before reaching out with next steps.
-                    </motion.p>
-
-                    <motion.p
-                        initial={{ opacity: 0, y: 25 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-                        className="text-sm font-medium uppercase tracking-wider text-zinc-600"
-                    >
-                        Final-year projects • Startup MVPs • Production software systems
-                    </motion.p>
-                </section>
-
-                {/* Form Card */}
-                <section className="w-full">
+            <main className="relative z-10 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                    {/* ── LEFT COLUMN: Editorial Brief ── */}
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
-                        className="bg-neutral-900/70 backdrop-blur-sm border border-neutral-800 rounded-2xl p-8 lg:p-10 shadow-xl"
+                        transition={{ duration: 0.65 }}
+                        className="lg:col-span-4 space-y-4 sm:space-y-6 lg:sticky lg:top-28"
                     >
-                        {success && (
-                            <div className="mb-10 p-6 bg-green-950/30 border border-green-900/40 rounded-xl text-center">
-                                <div className="text-4xl mb-4 text-green-400">✓</div>
-                                <h3 className="text-2xl font-semibold text-green-300 mb-3">
-                                    Request Received Successfully
-                                </h3>
-                                <p className="text-zinc-300">
-                                    Your project request has been received. Our engineering team will contact you soon.
-                                </p>
-                            </div>
-                        )}
+                        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-indigo-300 border border-indigo-400/25 bg-indigo-400/[0.06] rounded-full">
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                            Project Intake
+                        </span>
 
-                        {error && <Alert type="error" message={error} className="mb-8" />}
+                        <div>
+                            <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.15] pb-1 bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+                                Start Your Project
+                            </h1>
+                            <p className="mt-2.5 sm:mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+                                Share your idea, scope, or final-year build requirements. Our engineering team reviews every submission and reaches out with an architecture plan.
+                            </p>
+                        </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-14">
-                            {/* Contact Information */}
-                            <div className="space-y-8">
-                                <h3 className="text-xl font-semibold text-white border-b border-neutral-800 pb-3">
-                                    Contact Information
-                                </h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label htmlFor="name" className="block text-sm font-medium text-zinc-400">
-                                            Full Name *
-                                        </label>
-                                        <input
-                                            id="name"
-                                            type="text"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200"
-                                            placeholder="John Doe"
-                                        />
-                                        {validationErrors.name && (
-                                            <p className="text-xs text-red-500 mt-1.5">{validationErrors.name}</p>
-                                        )}
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label htmlFor="email" className="block text-sm font-medium text-zinc-400">
-                                            Email Address *
-                                        </label>
-                                        <input
-                                            id="email"
-                                            type="email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200"
-                                            placeholder="you@example.com"
-                                        />
-                                        {validationErrors.email && (
-                                            <p className="text-xs text-red-500 mt-1.5">{validationErrors.email}</p>
-                                        )}
-                                    </div>
-
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label htmlFor="phone" className="block text-sm font-medium text-zinc-400">
-                                            Phone / WhatsApp *
-                                        </label>
-                                        <input
-                                            id="phone"
-                                            type="tel"
-                                            value={phone}
-                                            onChange={(e) => setPhone(e.target.value)}
-                                            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200"
-                                            placeholder="+91 98765 43210"
-                                        />
-                                        {validationErrors.phone && (
-                                            <p className="text-xs text-red-500 mt-1.5">{validationErrors.phone}</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Project Overview */}
-                            <div className="space-y-8">
-                                <h3 className="text-xl font-semibold text-white border-b border-neutral-800 pb-3">
-                                    Project Overview
-                                </h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label htmlFor="projectTitle" className="block text-sm font-medium text-zinc-400">
-                                            Project Title *
-                                        </label>
-                                        <input
-                                            id="projectTitle"
-                                            type="text"
-                                            value={projectTitle}
-                                            onChange={(e) => setProjectTitle(e.target.value)}
-                                            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200"
-                                            placeholder="AI-Powered Task Manager"
-                                        />
-                                        {validationErrors.projectTitle && (
-                                            <p className="text-xs text-red-500 mt-1.5">{validationErrors.projectTitle}</p>
-                                        )}
-                                    </div>
-
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label htmlFor="domain" className="block text-sm font-medium text-zinc-400">
-                                            Project Domain *
-                                        </label>
-                                        <div className="relative">
-                                            <select
-                                                id="domain"
-                                                value={domain}
-                                                onChange={(e) => setDomain(e.target.value)}
-                                                className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-3.5 text-white appearance-none cursor-pointer focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200 hover:border-neutral-700"
-                                            >
-                                                <option value="" disabled>
-                                                    Select a domain
-                                                </option>
-                                                <option value="AI / Machine Learning">AI / Machine Learning</option>
-                                                <option value="Fullstack Web Application">Fullstack Web Application</option>
-                                                <option value="Mobile Application">Mobile Application</option>
-                                                <option value="Blockchain">Blockchain</option>
-                                                <option value="IoT System">IoT System</option>
-                                                <option value="Cloud Platform">Cloud Platform</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-neutral-500">
-                                                <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clipRule="evenodd"
-                                                    />
-                                                </svg>
-                                            </div>
+                        <div className="space-y-2.5 sm:space-y-3 pt-1 sm:pt-2">
+                            {[
+                                {
+                                    icon: Layers,
+                                    title: "Custom Architecture",
+                                    desc: "Tailored stack across Next.js, Java/Spring Boot, AI, or IoT.",
+                                },
+                                {
+                                    icon: ShieldCheck,
+                                    title: "Tracked Delivery",
+                                    desc: "Live student portal milestones, reports, and documentation.",
+                                },
+                                {
+                                    icon: Clock,
+                                    title: "Fast Response",
+                                    desc: "Approval credentials & kickoff schedule sent directly by email.",
+                                },
+                            ].map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <div
+                                        key={item.title}
+                                        className="flex items-start gap-3.5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl p-3.5 sm:p-4"
+                                    >
+                                        <div className="w-9 h-9 rounded-xl bg-[#0b0c14] border border-white/10 flex items-center justify-center shrink-0">
+                                            <Icon className="w-4 h-4 text-indigo-300" />
                                         </div>
-                                        {validationErrors.domain && (
-                                            <p className="text-xs text-red-500 mt-1.5">{validationErrors.domain}</p>
+                                        <div>
+                                            <p className="text-sm font-semibold text-white">{item.title}</p>
+                                            <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">{item.desc}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </motion.div>
+
+                    {/* ── RIGHT COLUMN: Frosted Glass Form Card ── */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 0.1 }}
+                        className="lg:col-span-8 relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/[0.04] backdrop-blur-2xl border border-white/15 p-4 sm:p-7 lg:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)]"
+                    >
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-indigo-400/[0.04]" />
+
+                        <div className="relative z-10">
+                            {success ? (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.96 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.45 }}
+                                    className="py-14 px-4 text-center flex flex-col items-center justify-center space-y-5"
+                                >
+                                    <div className="w-14 h-14 rounded-2xl bg-indigo-400/15 border border-indigo-400/35 flex items-center justify-center shadow-[0_0_30px_rgba(129,140,248,0.2)]">
+                                        <CheckCircle2 className="w-7 h-7 text-indigo-300" />
+                                    </div>
+                                    <div className="space-y-2 max-w-md">
+                                        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-indigo-300 block">
+                                            Submission Confirmed
+                                        </span>
+                                        <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                                            Request Received Successfully
+                                        </h2>
+                                        <p className="text-sm text-zinc-400 leading-relaxed">
+                                            Your project request has been saved. Our engineering team will review it and email your portal credentials soon.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSuccess(false)}
+                                        className="mt-2 px-6 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-mono uppercase tracking-wider text-white transition-all cursor-pointer"
+                                    >
+                                        Submit Another Request
+                                    </button>
+                                </motion.div>
+                            ) : (
+                                <>
+                                    {error && <Alert type="error" message={error} className="mb-8" />}
+
+                                    <form onSubmit={handleSubmit} className="space-y-6">
+                                {/* 01 / Contact Information */}
+                                <div className="space-y-5">
+                                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                                        <h2 className="text-xs sm:text-sm font-mono uppercase tracking-[0.14em] sm:tracking-[0.18em] text-indigo-300">
+                                            01 / Contact Information
+                                        </h2>
+                                        <span className="text-[11px] font-mono text-zinc-500">Required</span>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="name" className="block text-xs font-medium text-zinc-300">
+                                                Full Name *
+                                            </label>
+                                            <input
+                                                id="name"
+                                                type="text"
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                                className={inputClass}
+                                                placeholder="Conan"
+                                            />
+                                            {validationErrors.name && (
+                                                <p className="text-xs text-rose-400 mt-1">{validationErrors.name}</p>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="phone" className="block text-xs font-medium text-zinc-300">
+                                                Phone / WhatsApp *
+                                            </label>
+                                            <input
+                                                id="phone"
+                                                type="tel"
+                                                value={phone}
+                                                onChange={(e) => setPhone(e.target.value)}
+                                                className={inputClass}
+                                                placeholder="+91 98765 43210"
+                                            />
+                                            {validationErrors.phone && (
+                                                <p className="text-xs text-rose-400 mt-1">{validationErrors.phone}</p>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-1.5 md:col-span-2">
+                                            <label htmlFor="email" className="block text-xs font-medium text-zinc-300">
+                                                Email Address *
+                                            </label>
+                                            <input
+                                                id="email"
+                                                type="email"
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                className={inputClass}
+                                                placeholder="you@example.com"
+                                            />
+                                            {validationErrors.email && (
+                                                <p className="text-xs text-rose-400 mt-1">{validationErrors.email}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 02 / Project Overview */}
+                                <div className="space-y-5">
+                                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                                        <h2 className="text-xs sm:text-sm font-mono uppercase tracking-[0.14em] sm:tracking-[0.18em] text-indigo-300">
+                                            02 / Project Overview
+                                        </h2>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="projectTitle" className="block text-xs font-medium text-zinc-300">
+                                                Project Title *
+                                            </label>
+                                            <input
+                                                id="projectTitle"
+                                                type="text"
+                                                value={projectTitle}
+                                                onChange={(e) => setProjectTitle(e.target.value)}
+                                                className={inputClass}
+                                                placeholder="AI-Powered Project Workflow System"
+                                            />
+                                            {validationErrors.projectTitle && (
+                                                <p className="text-xs text-rose-400 mt-1">{validationErrors.projectTitle}</p>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="block text-xs font-medium text-zinc-300">
+                                                Project Domain *
+                                            </label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {DOMAINS.map((item) => {
+                                                    const selected = domain === item;
+                                                    return (
+                                                        <button
+                                                            key={item}
+                                                            type="button"
+                                                            onClick={() => setDomain(item)}
+                                                            className={`px-3 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-medium border transition-all cursor-pointer ${
+                                                                selected
+                                                                    ? "bg-indigo-400/15 border-indigo-400/60 text-white shadow-[0_0_20px_rgba(129,140,248,0.2)]"
+                                                                    : "bg-black/40 border-white/10 text-zinc-400 hover:text-white hover:border-white/25"
+                                                            }`}
+                                                        >
+                                                            {item}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                            {validationErrors.domain && (
+                                                <p className="text-xs text-rose-400 mt-1">{validationErrors.domain}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* 03 / Project Description */}
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                                        <h2 className="text-xs sm:text-sm font-mono uppercase tracking-[0.14em] sm:tracking-[0.18em] text-indigo-300">
+                                            03 / Project Brief
+                                        </h2>
+                                        <span className="text-[11px] font-mono text-zinc-500">
+                                            {description.trim().length} / 20 min chars
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="description" className="block text-xs font-medium text-zinc-300">
+                                            Describe Your Project *
+                                        </label>
+                                        <textarea
+                                            id="description"
+                                            value={description}
+                                            onChange={(e) => setDescription(e.target.value)}
+                                            rows={4}
+                                            placeholder="Describe your project idea, core features, target users, tech stack preferences, and timeline..."
+                                            className={`${inputClass} resize-y min-h-[110px]`}
+                                        />
+                                        {validationErrors.description && (
+                                            <p className="text-xs text-rose-400 mt-1">{validationErrors.description}</p>
                                         )}
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Project Description */}
-                            <div className="space-y-8">
-                                <h3 className="text-xl font-semibold text-white border-b border-neutral-800 pb-3">
-                                    Project Description
-                                </h3>
-                                <div className="space-y-2">
-                                    <label htmlFor="description" className="block text-sm font-medium text-zinc-400">
-                                        Describe Your Project *
-                                    </label>
-                                    <textarea
-                                        id="description"
-                                        value={description}
-                                        onChange={(e) => setDescription(e.target.value)}
-                                        rows={6}
-                                        placeholder="Please describe your project idea, goals, key features, target users, timeline expectations, preferred technologies, budget range (if any), and any other relevant details."
-                                        className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-5 py-4 text-white placeholder-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-500/30 transition-all duration-200 resize-y min-h-[160px]"
-                                    />
-                                    {validationErrors.description && (
-                                        <p className="text-xs text-red-500 mt-1.5">{validationErrors.description}</p>
-                                    )}
+                                {/* Submit */}
+                                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <p className="text-xs text-zinc-500 font-mono">
+                                        Reviewed directly by our engineering team.
+                                    </p>
+
+                                    <motion.button
+                                        type="submit"
+                                        disabled={loading}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-sm shadow-[0_0_30px_rgba(255,255,255,0.18)] transition-all disabled:opacity-55 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+                                    >
+                                        {loading ? (
+                                            <>
+                                                <span className="animate-spin h-4 w-4 border-2 border-black/30 border-t-black rounded-full" />
+                                                Submitting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span>Submit Project Request</span>
+                                                <ArrowRight className="w-4 h-4" />
+                                            </>
+                                        )}
+                                    </motion.button>
                                 </div>
-                            </div>
-
-                            {/* Submit Button */}
-                            <div className="pt-8 flex justify-center">
-                                <motion.button
-                                    type="submit"
-                                    disabled={loading}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    className="w-full md:w-auto px-12 py-4 bg-white text-black font-semibold text-lg rounded-xl shadow-lg hover:bg-neutral-100 active:bg-neutral-200 transition-all duration-200 disabled:opacity-60 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-3"
-                                >
-                                    {loading ? (
-                                        <>
-                                            <span className="animate-spin h-5 w-5 border-2 border-black/30 border-t-black rounded-full" />
-                                            Submitting...
-                                        </>
-                                    ) : (
-                                        "Submit Project Request"
-                                    )}
-                                </motion.button>
-                            </div>
-                        </form>
+                            </form>
+                                </>
+                            )}
+                        </div>
                     </motion.div>
-                </section>
+                </div>
             </main>
         </div>
     );

@@ -12,8 +12,8 @@ import {
     FileX,
     Sparkles,
 } from "lucide-react";
-import { LogoutModal } from "@/components/ui/logout-modal";
-import { EmployeeDashboardSkeleton } from "@/components/ui/dashboard-skeletons";
+import { LogoutModal } from "@/frontend/components/ui/logout-modal";
+import { EmployeeDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
 
 interface ProjectFile {
     id: string;
@@ -122,7 +122,7 @@ export default function EmployeeDashboard() {
                 <div className="absolute bottom-[-10%] right-[15%] w-[400px] h-[400px] rounded-full bg-purple-600/[0.03] blur-[100px]" />
             </div>
 
-            <div className="relative w-full max-w-7xl mx-auto p-6 md:p-10 lg:p-12 space-y-8">
+            <div className="relative w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 lg:p-12 space-y-6 md:space-y-8">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
                     <div className="space-y-2">
@@ -159,14 +159,14 @@ export default function EmployeeDashboard() {
 
                 {/* Search Bar */}
                 <div className="relative">
-                    <div className="flex items-center gap-3 bg-white/[0.03] backdrop-blur-md border border-white/[0.06] rounded-2xl px-5 py-4 focus-within:border-violet-500/30 transition-all duration-300">
-                        <Search className="w-4.5 h-4.5 text-zinc-500" />
+                    <div className="flex items-center gap-3 bg-white/[0.03] backdrop-blur-md border border-white/[0.06] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 focus-within:border-violet-500/30 transition-all duration-300">
+                        <Search className="w-4.5 h-4.5 text-zinc-500 shrink-0" />
                         <input
                             type="text"
                             placeholder="Search by student name, project title, or order ID..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="bg-transparent border-none text-sm text-white placeholder-zinc-600 focus:outline-none w-full font-[family-name:var(--font-body)]"
+                            className="bg-transparent border-none text-base md:text-sm text-white placeholder-zinc-600 focus:outline-none w-full font-[family-name:var(--font-body)]"
                         />
                         {searchTerm && (
                             <button
@@ -210,7 +210,7 @@ export default function EmployeeDashboard() {
                                     <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-violet-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                                     {/* Top Section */}
-                                    <div className="p-6 pb-4 space-y-4">
+                                    <div className="p-4 sm:p-6 pb-4 space-y-4">
                                         {/* Student Name & Badges Row */}
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex-1 min-w-0">
@@ -256,7 +256,7 @@ export default function EmployeeDashboard() {
                                     </div>
 
                                     {/* Middle Section — Document Progress */}
-                                    <div className="px-6 py-4 border-t border-white/[0.04]">
+                                    <div className="px-4 sm:px-6 py-4 border-t border-white/[0.04]">
                                         <div className="flex items-center justify-between mb-3">
                                             <p className="text-[11px] text-zinc-500 uppercase tracking-[0.12em] font-semibold font-[family-name:var(--font-body)]">
                                                 Document Progress
@@ -297,7 +297,7 @@ export default function EmployeeDashboard() {
                                     </div>
 
                                     {/* Bottom Section — Open Workspace Button */}
-                                    <div className="px-6 py-4 border-t border-white/[0.04]">
+                                    <div className="px-4 sm:px-6 py-4 border-t border-white/[0.04]">
                                         <button
                                             onClick={() =>
                                                 router.push(`/employee/project/${project.id}`)

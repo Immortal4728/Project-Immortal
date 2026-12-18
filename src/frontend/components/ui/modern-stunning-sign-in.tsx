@@ -4,8 +4,8 @@ import * as React from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import Alert from "@/components/ui/alert";
+import { auth } from "@/frontend/lib/firebase";
+import Alert from "@/frontend/components/ui/alert";
 
 export const SignIn1 = () => {
     const router = useRouter();
@@ -85,14 +85,14 @@ export const SignIn1 = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0a0a0a] relative overflow-hidden w-full font-[family-name:var(--font-heading)]">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0a0a0a] relative overflow-hidden w-full px-4 py-8 sm:px-6 md:px-0 md:py-0 font-[family-name:var(--font-heading)]">
             {/* Subtle background glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg h-96 bg-zinc-800/20 blur-[100px] rounded-full pointer-events-none" />
 
             {/* Centered glass card */}
-            <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#0f0f0f]/90 backdrop-blur-md border border-white/5 shadow-2xl shadow-black/50 p-10 flex flex-col">
+            <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#0f0f0f]/90 backdrop-blur-md border border-white/5 shadow-2xl shadow-black/50 p-6 sm:p-10 flex flex-col">
                 {/* Logo */}
-                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-zinc-900 border border-white/5 mb-8 mx-auto shadow-inner overflow-hidden">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-zinc-900 border border-white/5 mb-6 sm:mb-8 mx-auto shadow-inner overflow-hidden">
                     <Image
                         src="/company-logo.png"
                         alt="Project Immortal Logo"
@@ -103,7 +103,7 @@ export const SignIn1 = () => {
                 </div>
 
                 {/* Title */}
-                <div className="text-center mb-8">
+                <div className="text-center mb-6 sm:mb-8">
                     <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">
                         Internal Access Portal
                     </h2>
@@ -121,7 +121,7 @@ export const SignIn1 = () => {
                                 placeholder="name@projectimmortal.in"
                                 type="email"
                                 value={email}
-                                className="w-full px-4 py-3.5 rounded-xl bg-black/50 border border-white/10 text-white placeholder-zinc-700 text-sm focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all shadow-inner"
+                                className="w-full px-4 py-3.5 rounded-xl bg-black/50 border border-white/10 text-white placeholder-zinc-700 text-base md:text-sm focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all shadow-inner"
                                 onChange={(e) => setEmail(e.target.value)}
                             />
                         </div>
@@ -131,7 +131,7 @@ export const SignIn1 = () => {
                                 placeholder="••••••••"
                                 type="password"
                                 value={password}
-                                className="w-full px-4 py-3.5 rounded-xl bg-black/50 border border-white/10 text-white placeholder-zinc-700 text-sm focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all shadow-inner"
+                                className="w-full px-4 py-3.5 rounded-xl bg-black/50 border border-white/10 text-white placeholder-zinc-700 text-base md:text-sm focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all shadow-inner"
                                 onChange={(e) => setPassword(e.target.value)}
                             />
                         </div>

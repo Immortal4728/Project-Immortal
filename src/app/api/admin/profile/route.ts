@@ -1,5 +1,5 @@
 import { NextResponse, NextRequest } from "next/server";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 export async function GET(req: NextRequest) {
   try {

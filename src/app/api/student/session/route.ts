@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { query } from "@/lib/db";
-import { getStudentSessionCache, setStudentSessionCache } from "@/lib/student-cache";
+import { query } from "@/database/db";
+import { getStudentSessionCache, setStudentSessionCache } from "@/backend/cache/student-cache";
 
 const SESSION_CACHE_TTL = 10_000; // 10 seconds
 

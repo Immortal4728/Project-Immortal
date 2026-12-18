@@ -2,8 +2,8 @@
 
 import React, { useState, useCallback, useEffect } from "react";
 import { Unplug } from "lucide-react";
-import { SubmissionsTable, TableSubmission } from "@/components/admin/SubmissionsTable";
-import Alert from "@/components/ui/alert";
+import { SubmissionsTable, TableSubmission } from "@/frontend/components/admin/SubmissionsTable";
+import Alert from "@/frontend/components/ui/alert";
 
 import useSWR, { preload } from "swr";
 const fetcher = (url: string) => fetch(url).then(res => res.json());

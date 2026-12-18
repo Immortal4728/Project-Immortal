@@ -3,9 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { auth } from "@/lib/firebase";
+import { auth } from "@/frontend/lib/firebase";
 import { sendEmailVerification, reload } from "firebase/auth";
-import Alert from "@/components/ui/alert";
+import Alert from "@/frontend/components/ui/alert";
 
 export default function VerifyEmailPage() {
     const router = useRouter();
@@ -62,14 +62,14 @@ export default function VerifyEmailPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0a0a0a] relative overflow-hidden w-full font-[family-name:var(--font-heading)]">
+        <div className="min-h-screen flex flex-col items-center justify-center bg-[#0a0a0a] relative overflow-hidden w-full px-4 py-8 sm:px-6 md:px-0 md:py-0 font-[family-name:var(--font-heading)]">
             {/* Subtle background glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg h-96 bg-zinc-800/20 blur-[100px] rounded-full pointer-events-none" />
 
             {/* Centered glass card */}
-            <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#0f0f0f]/90 backdrop-blur-md border border-white/5 shadow-2xl shadow-black/50 p-10 flex flex-col">
+            <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#0f0f0f]/90 backdrop-blur-md border border-white/5 shadow-2xl shadow-black/50 p-6 sm:p-10 flex flex-col">
                 {/* Logo */}
-                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-zinc-900 border border-white/5 mb-8 mx-auto shadow-inner overflow-hidden">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-zinc-900 border border-white/5 mb-6 sm:mb-8 mx-auto shadow-inner overflow-hidden">
                     <Image
                         src="/company-logo.png"
                         alt="Project Immortal Logo"
@@ -80,7 +80,7 @@ export default function VerifyEmailPage() {
                 </div>
 
                 {/* Title */}
-                <div className="text-center mb-8">
+                <div className="text-center mb-6 sm:mb-8">
                     <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">
                         Verify Your Email
                     </h2>

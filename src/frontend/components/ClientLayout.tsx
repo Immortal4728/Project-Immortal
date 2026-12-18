@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Navbar from "@/components/navbar";
-import { Footer } from "@/components/ui/footer-section";
+import Navbar from "@/frontend/components/navbar";
+import { Footer } from "@/frontend/components/ui/footer-section";
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname() || "";

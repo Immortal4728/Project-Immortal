@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 import { NextRequest, NextResponse } from "next/server";
 
 /* ─── In-memory cache for page 1 (15s TTL) ─── */

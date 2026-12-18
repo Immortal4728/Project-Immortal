@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 /* ─── In-memory cache (15s TTL) ─── */
 let cachedData: any = null;

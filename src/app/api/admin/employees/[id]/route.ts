@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 // Root admin accounts are identified by role = 'admin' (the super admin role).
 // These are Firebase-authenticated platform owners who must never be modified from the Users page.

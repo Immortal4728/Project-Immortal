@@ -1,6 +1,6 @@
 "use client";
 
-import { TestimonialsSection } from "@/components/ui/testimonials-with-marquee";
+import { TestimonialsSection } from "@/frontend/components/ui/testimonials-with-marquee";
 
 const testimonials = [
     {

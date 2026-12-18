@@ -31,8 +31,8 @@ import {
   FileText,
   Layers,
 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import AdminDocumentsWorkspace from "@/components/admin-documents-workspace";
+import { supabase } from "@/database/supabase";
+import AdminDocumentsWorkspace from "@/frontend/components/admin-documents-workspace";
 
 /* ─── Types ─── */
 interface AdminProfile {
@@ -388,7 +388,7 @@ export default function AdminProfilePage() {
 
   return (
     <>
-      <div className="text-white w-full max-w-6xl mx-auto space-y-16 font-[family-name:var(--font-body)] pb-8">
+      <div className="text-white w-full max-w-6xl mx-auto space-y-10 sm:space-y-16 font-[family-name:var(--font-body)] pb-8">
 
         {/* ════════════════════════════════════════════
             ADMIN PROFILE HERO
@@ -402,9 +402,9 @@ export default function AdminProfilePage() {
           </div>
 
           {/* Profile content */}
-          <div className="relative pt-12 px-2">
+          <div className="relative pt-8 sm:pt-12 px-0 sm:px-2">
             <div className="bg-[#0a0a0a]/90 backdrop-blur-xl border border-white/[0.06] rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.6)] overflow-hidden">
-              <div className="px-8 sm:px-10 py-10">
+              <div className="px-5 sm:px-10 py-7 sm:py-10">
                 {/* Top row: Avatar + Identity + Details */}
                 <div className="flex flex-col lg:flex-row gap-10">
 
@@ -680,7 +680,7 @@ export default function AdminProfilePage() {
               </button>
             </div>
             {/* Crop Area */}
-            <div className="relative w-full h-[340px] bg-black">
+            <div className="relative w-full h-[260px] sm:h-[340px] bg-black">
               <Cropper
                 image={cropImage}
                 crop={crop}

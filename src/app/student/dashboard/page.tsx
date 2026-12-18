@@ -42,8 +42,8 @@ import {
     Eye,
     EyeOff,
 } from "lucide-react";
-import { LogoutModal } from "@/components/ui/logout-modal";
-import { StudentDashboardSkeleton } from "@/components/ui/dashboard-skeletons";
+import { LogoutModal } from "@/frontend/components/ui/logout-modal";
+import { StudentDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
 
 /* ─── Types ─── */
 
@@ -217,9 +217,9 @@ function SectionCard({
     className?: string;
 }) {
     return (
-        <div className={`bg-[#111111] border border-white/5 rounded-xl p-6 ${className}`}>
-            <div className="flex items-center gap-2 mb-6">
-                <Icon className="w-5 h-5 text-zinc-400" />
+        <div className={`bg-[#111111] border border-white/5 rounded-xl p-4 sm:p-6 ${className}`}>
+            <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                <Icon className="w-5 h-5 text-zinc-400 shrink-0" />
                 <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
             </div>
             {children}
@@ -234,7 +234,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
             <span className="text-sm font-medium text-zinc-400 min-w-[140px] shrink-0">
                 {label}
             </span>
-            <span className="text-sm text-zinc-100">{value || <span className="text-zinc-600">—</span>}</span>
+            <span className="text-sm text-zinc-100 min-w-0 break-words">{value || <span className="text-zinc-600">—</span>}</span>
         </div>
     );
 }
@@ -563,13 +563,13 @@ export default function StudentDashboardPage() {
 
     return (
         <div className="min-h-screen bg-[#050505] text-white font-[family-name:var(--font-body)]">
-            <div className="w-full max-w-6xl mx-auto p-6 lg:p-10 space-y-6">
+            <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-10 space-y-4 sm:space-y-6">
 
                 {/* ═══════════════════════════════════════════
                     § 1 — Student Profile Header
                    ═══════════════════════════════════════════ */}
-                <div className="bg-[#111111] border border-white/5 rounded-xl p-6 md:p-8">
-                    <div className="flex flex-col md:flex-row md:items-center gap-6">
+                <div className="bg-[#111111] border border-white/5 rounded-xl p-4 sm:p-6 md:p-8">
+                    <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
                         {/* Avatar */}
                         <div className="relative shrink-0 group/avatar cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                             <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden bg-zinc-800 flex items-center justify-center text-zinc-300 text-2xl md:text-3xl font-bold border border-white/10">
@@ -605,9 +605,9 @@ export default function StudentDashboardPage() {
                             <h1 className="text-xl md:text-2xl font-semibold text-zinc-100">
                                 {project?.name || "Student"}
                             </h1>
-                            <p className="text-zinc-400 text-sm flex items-center gap-2">
-                                <FolderKanban className="w-4 h-4 text-zinc-500" />
-                                <span>{project?.project_title || "—"}</span>
+                            <p className="text-zinc-400 text-sm flex items-start gap-2">
+                                <FolderKanban className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
+                                <span className="break-words">{project?.project_title || "—"}</span>
                             </p>
                             <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
                                 {project?.domain && (
@@ -649,8 +649,8 @@ export default function StudentDashboardPage() {
                 {/* ═══════════════════════════════════════════
                     § 2 — Project Progress Tracker
                    ═══════════════════════════════════════════ */}
-                <div className="bg-[#111111] border border-white/5 rounded-xl p-6 md:p-8">
-                    <div className="flex items-center gap-2 mb-8">
+                <div className="bg-[#111111] border border-white/5 rounded-xl p-4 sm:p-6 md:p-8">
+                    <div className="flex items-center gap-2 mb-5 sm:mb-8">
                         <h2 className="text-base font-semibold text-zinc-100">
                             Project Progress
                         </h2>
@@ -959,14 +959,14 @@ export default function StudentDashboardPage() {
                 CROP MODAL
                ════════════════════════════════════════════ */}
             {cropModalOpen && cropImage && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center font-[family-name:var(--font-body)]">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 font-[family-name:var(--font-body)]">
                     <div
                         className="absolute inset-0 bg-black/80 backdrop-blur-md"
                         onClick={() => { setCropModalOpen(false); setCropImage(null); }}
                     />
-                    <div className="relative bg-[#111111] border border-white/5 rounded-xl shadow-2xl w-[90vw] max-w-[480px] overflow-hidden">
+                    <div className="relative bg-[#111111] border border-white/5 rounded-xl shadow-2xl w-full max-w-[480px] overflow-hidden">
                         {/* Header */}
-                        <div className="flex items-center justify-between px-6 py-5 border-b border-white/5">
+                        <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/5">
                             <div>
                                 <h3 className="text-base font-bold text-white tracking-tight">Crop Profile Photo</h3>
                                 <p className="text-xs text-zinc-500 mt-0.5">Drag to reposition, scroll to zoom</p>
@@ -979,7 +979,7 @@ export default function StudentDashboardPage() {
                             </button>
                         </div>
                         {/* Crop Area */}
-                        <div className="relative w-full h-[340px] bg-black">
+                        <div className="relative w-full h-[260px] sm:h-[340px] bg-black">
                             <Cropper
                                 image={cropImage}
                                 crop={crop}
@@ -1089,7 +1089,7 @@ export default function StudentDashboardPage() {
                                         placeholder="Minimum 6 characters"
                                         required
                                         minLength={6}
-                                        className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#0a0a0a] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
+                                        className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#0a0a0a] border border-white/10 text-base md:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
                                     />
                                     <button
                                         type="button"
@@ -1112,7 +1112,7 @@ export default function StudentDashboardPage() {
                                     placeholder="Re-enter new password"
                                     required
                                     minLength={6}
-                                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
+                                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0a0a] border border-white/10 text-base md:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50"
                                 />
                             </div>
 

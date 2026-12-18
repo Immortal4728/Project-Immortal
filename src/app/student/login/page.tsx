@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SignInPage, Testimonial } from "@/components/ui/sign-in";
+import { SignInPage, Testimonial } from "@/frontend/components/ui/sign-in";
 
 const testimonials: Testimonial[] = [
     {

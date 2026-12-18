@@ -64,7 +64,7 @@ const footerLinks: FooterSection[] = [
             },
             {
                 title: 'Instagram',
-                href: 'https://www.instagram.com/immortal.4728/',
+                href: 'https://www.instagram.com/immortal_4728/',
                 icon: InstagramIcon,
             },
         ],
@@ -92,15 +92,15 @@ export function Footer() {
     const isAboutPage = pathname === '/about';
 
     return (
-        <footer className={`relative w-full flex flex-col items-center justify-center border-t border-white/10 px-6 py-12 lg:py-16 text-white ${isAboutPage ? 'bg-[#0a0a0f]/95 backdrop-blur-md' : 'bg-black'}`}>
+        <footer className={`relative w-full flex flex-col items-center justify-center border-t border-white/10 px-4 sm:px-6 py-10 md:py-12 lg:py-16 text-white ${isAboutPage ? 'bg-[#08090e]/85 backdrop-blur-md' : 'bg-[#06070c]/85 backdrop-blur-md'}`}>
 
-            <div className="grid w-full max-w-6xl mx-auto gap-8 xl:grid-cols-3 xl:gap-8">
+            <div className="grid w-full max-w-6xl mx-auto gap-6 md:gap-8 xl:grid-cols-3 xl:gap-8">
 
                 {/* LOGO + BRAND */}
-                <AnimatedContainer className="space-y-4">
+                <AnimatedContainer className="space-y-3 sm:space-y-4">
 
                     {/* LOGO */}
-                    <div className="relative w-40 h-14">
+                    <div className="relative w-32 h-12 sm:w-40 sm:h-14">
                         <Image
                             src="/company-logo.png"
                             alt="Project Immortal Logo"
@@ -110,7 +110,7 @@ export function Footer() {
                         />
                     </div>
 
-                    <h2 className="text-xl font-bold tracking-tight">
+                    <h2 className="text-lg sm:text-xl font-bold tracking-tight">
                         PROJECT IMMORTAL
                     </h2>
 
@@ -118,35 +118,35 @@ export function Footer() {
                         Engineering Software That Endures.
                     </p>
 
-                    <p className="text-white/40 text-xs pt-4">
+                    <p className="text-white/40 text-xs pt-2 sm:pt-4">
                         © PROJECT IMMORTAL — Rishi Chowdary. All Rights Reserved.
                     </p>
 
                 </AnimatedContainer>
 
                 {/* LINKS */}
-                <div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-4 xl:col-span-2 xl:mt-0">
+                <div className="mt-4 sm:mt-10 grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-8 md:grid-cols-4 xl:col-span-2 xl:mt-0">
                     {footerLinks.map((section, index) => (
                         <AnimatedContainer
                             key={section.label}
                             delay={0.1 + index * 0.1}
                         >
-                            <div>
-                                <h3 className="text-xs text-white/80 tracking-wider">
+                            <div className="min-w-0">
+                                <h3 className="text-[11px] sm:text-xs text-indigo-300/80 tracking-wider">
                                     {section.label}
                                 </h3>
 
-                                <ul className="mt-4 space-y-2 text-sm text-white/60">
+                                <ul className="mt-3 sm:mt-4 space-y-2 text-xs sm:text-sm text-white/60">
                                     {section.links.map((link) => (
                                         <li key={link.title}>
                                             <a
                                                 href={link.href}
-                                                className="hover:text-white inline-flex items-center transition-all duration-300"
+                                                className="hover:text-white inline-flex items-start gap-1.5 transition-all duration-300 break-all sm:break-normal"
                                             >
                                                 {link.icon && (
-                                                    <link.icon className="me-1 size-4" />
+                                                    <link.icon className="size-3.5 sm:size-4 shrink-0 mt-0.5" />
                                                 )}
-                                                {link.title}
+                                                <span>{link.title}</span>
                                             </a>
                                         </li>
                                     ))}

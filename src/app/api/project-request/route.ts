@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
-import { ProjectRequest } from "@/lib/types";
+import { query } from "@/database/db";
+import { ProjectRequest } from "@/frontend/lib/types";
 
 // In-memory rate limiting map
 // Key: IP address, Value: { count: number, timestamp: number }

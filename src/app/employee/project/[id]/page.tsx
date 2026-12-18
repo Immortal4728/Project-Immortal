@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/database/supabase";
 import {
     ArrowLeft,
     FolderKanban,
@@ -317,7 +317,7 @@ export function WorkspaceContent({ id }: { id: string }) {
                 <div className="absolute bottom-[-15%] left-[10%] w-[400px] h-[400px] rounded-full bg-purple-600/[0.03] blur-[100px]" />
             </div>
 
-            <div className="relative w-full max-w-7xl mx-auto p-6 md:p-8 lg:p-10 space-y-8">
+            <div className="relative w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10 space-y-6 md:space-y-8">
                 {/* Back Button */}
                 <button
                     onClick={() => router.push("/employee/dashboard")}
@@ -359,7 +359,7 @@ export function WorkspaceContent({ id }: { id: string }) {
                 )}
 
                 {/* Layout */}
-                <div className="flex flex-col lg:flex-row gap-8">
+                <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
                     {/* LEFT PANEL — Project Info (Simplified) */}
                     <div className="lg:w-[280px] shrink-0 space-y-6">
                         <div
@@ -439,10 +439,107 @@ export function WorkspaceContent({ id }: { id: string }) {
                         </div>
                     </div>
 
-                    {/* RIGHT PANEL — 2x2 Document Slots Grid */}
                     {/* RIGHT PANEL — Document List */}
                     <div className="flex-1">
-                        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur-md"
+                        {/* Hidden file inputs (shared by mobile cards & desktop table) */}
+                        {DOC_SLOTS.map((slot) => (
+                            <input
+                                key={slot.id}
+                                type="file"
+                                ref={(el) => { fileInputRefs.current[slot.id] = el; }}
+                                className="hidden"
+                                onChange={(e) => {
+                                    const selected = e.target.files?.[0];
+                                    if (selected) handleUploadFile(selected, slot.id);
+                                }}
+                            />
+                        ))}
+
+                        {/* ─── Mobile Card Layout (below md) ─── */}
+                        <div className="md:hidden space-y-3">
+                            {DOC_SLOTS.map((slot) => {
+                                const file = filesByType[slot.id];
+                                const isUploading = uploadingSlots[slot.id];
+                                const isDeleting = deletingId === file?.id;
+
+                                return (
+                                    <div key={slot.id} className="bg-white/[0.02] border border-white/[0.06] rounded-xl p-4 space-y-3">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className="w-9 h-9 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center shrink-0">
+                                                    <FileText className="w-4 h-4 text-violet-400" />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[13px] font-bold text-white truncate">{slot.label}</p>
+                                                    <p className="text-[11px] text-zinc-500 font-[family-name:var(--font-body)]">{slot.desc}</p>
+                                                </div>
+                                            </div>
+                                            {file ? (
+                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md uppercase tracking-wider shrink-0">
+                                                    <Check className="w-3 h-3" />
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-zinc-500 bg-white/[0.04] border border-white/[0.05] px-2 py-1 rounded-md uppercase tracking-wider shrink-0">
+                                                    <X className="w-3 h-3" />
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {isUploading ? (
+                                            <div className="flex items-center gap-2 text-violet-400 py-1">
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                <span className="text-xs font-medium">Uploading...</span>
+                                            </div>
+                                        ) : file ? (
+                                            <div className="py-1">
+                                                <p className="text-[13px] text-zinc-200 font-medium truncate">{file.file_name}</p>
+                                                <p className="text-[10px] text-zinc-500 font-[family-name:var(--font-body)] mt-0.5">{formatDate(file.uploaded_at)}</p>
+                                            </div>
+                                        ) : null}
+
+                                        <div className="flex items-center gap-2 pt-2 border-t border-white/[0.04]">
+                                            {file ? (
+                                                <>
+                                                    <a
+                                                        href={file.file_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] transition-colors border border-white/[0.06]"
+                                                    >
+                                                        Open
+                                                    </a>
+                                                    <button
+                                                        onClick={() => fileInputRefs.current[slot.id]?.click()}
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-violet-400 bg-violet-500/10 hover:bg-violet-500/20 transition-colors border border-violet-500/20"
+                                                        disabled={isUploading || isDeleting}
+                                                    >
+                                                        Replace
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(file)}
+                                                        className="flex-1 text-center text-xs font-semibold py-2.5 rounded-lg text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition-colors border border-rose-500/20 flex items-center justify-center"
+                                                        disabled={isUploading || isDeleting}
+                                                    >
+                                                        {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Delete"}
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <button
+                                                    onClick={() => fileInputRefs.current[slot.id]?.click()}
+                                                    className="w-full text-[11px] font-bold text-violet-400 hover:text-violet-300 py-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 hover:bg-violet-500/20 hover:border-violet-500/30 transition-all font-[family-name:var(--font-body)] uppercase tracking-wider"
+                                                    disabled={isUploading}
+                                                >
+                                                    Upload
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* ─── Desktop Table (md and above) ─── */}
+                        <div className="hidden md:block bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur-md"
                             style={{
                                 animation: "fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards",
                                 animationDelay: "100ms",
@@ -467,19 +564,6 @@ export function WorkspaceContent({ id }: { id: string }) {
 
                                             return (
                                                 <tr key={slot.id} className="hover:bg-white/[0.02] transition-colors group">
-                                                    {/* Hidden input for this row */}
-                                                    <td className="hidden">
-                                                        <input
-                                                            type="file"
-                                                            ref={(el) => { fileInputRefs.current[slot.id] = el; }}
-                                                            className="hidden"
-                                                            onChange={(e) => {
-                                                                const selected = e.target.files?.[0];
-                                                                if (selected) handleUploadFile(selected, slot.id);
-                                                            }}
-                                                        />
-                                                    </td>
-
                                                     {/* Document Type */}
                                                     <td className="px-6 py-4">
                                                         <div className="flex items-center gap-3">

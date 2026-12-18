@@ -3,8 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Space_Grotesk } from "next/font/google";
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
-import { WebGLShader } from "@/components/ui/web-gl-shader";
+import { WebGLShader } from "@/frontend/components/ui/web-gl-shader";
+
+const spaceGrotesk = Space_Grotesk({
+    subsets: ["latin"],
+    weight: "700",
+});
 
 interface NotableProject {
     index: string;
@@ -117,12 +123,12 @@ const notableProjects: NotableProject[] = [
 
 export default function ProjectsPage() {
     return (
-        <div className="bg-transparent text-white min-h-screen pt-28 pb-24 px-4 md:px-8 font-sans relative overflow-hidden selection:bg-purple-500 selection:text-white">
+        <div className="bg-transparent text-white min-h-screen pt-24 sm:pt-28 pb-16 sm:pb-24 px-4 md:px-8 font-sans relative overflow-hidden selection:bg-indigo-400 selection:text-black">
             <WebGLShader />
 
             <div className="max-w-6xl mx-auto w-full relative z-10">
                 {/* Back Link */}
-                <div className="mb-8">
+                <div className="mb-5 sm:mb-8">
                     <Link
                         href="/about"
                         className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors"
@@ -132,9 +138,9 @@ export default function ProjectsPage() {
                 </div>
 
                 {/* Section Header */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-9 sm:mb-14">
                     <div>
-                        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-none font-[family-name:var(--font-heading)]">
+                        <h1 className={`${spaceGrotesk.className} text-3xl sm:text-6xl font-bold tracking-tight leading-none`}>
                             <span className="text-white block">Featured</span>
                             <span className="text-zinc-500 block">Architectures.</span>
                         </h1>
@@ -146,19 +152,19 @@ export default function ProjectsPage() {
 
                 {/* ═══════════════ PROJECTS GRID ═══════════════ */}
                 <div>
-                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 block mb-6">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 block mb-4 sm:mb-6">
                         OTHER NOTABLE CREATIONS
                     </span>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                         {notableProjects.map((project) => (
                             <div
                                 key={project.title}
-                                className="group rounded-xl border border-white/10 bg-[#0b0b10]/85 backdrop-blur-md overflow-hidden flex flex-col justify-between hover:border-purple-500/40 transition-colors"
+                                className="group rounded-xl border border-white/10 bg-[#08090e]/85 backdrop-blur-md overflow-hidden flex flex-col justify-between hover:border-indigo-400/35 transition-colors"
                             >
                                 <div>
                                     {/* Card Preview Header */}
-                                    <div className="relative h-44 bg-gradient-to-br from-zinc-900 via-[#111118] to-black border-b border-white/10 p-4 flex flex-col justify-between overflow-hidden">
+                                    <div className="relative h-40 sm:h-44 bg-gradient-to-br from-zinc-900 via-[#111118] to-black border-b border-white/10 p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden">
                                         {project.image && (
                                             <Image
                                                 src={project.image}
@@ -171,22 +177,22 @@ export default function ProjectsPage() {
                                         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b10] via-[#0b0b10]/30 to-transparent pointer-events-none" />
 
                                         <div className="relative z-10 flex items-center justify-between gap-2">
-                                            <span className="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[9px] font-mono uppercase tracking-wider text-zinc-200 backdrop-blur-sm">
+                                            <span className="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[9px] font-mono uppercase tracking-wider text-zinc-200 backdrop-blur-sm truncate max-w-[82%]">
                                                 {project.category}
                                             </span>
-                                            <span className="text-lg font-mono font-bold text-white/30">
+                                            <span className="text-base sm:text-lg font-mono font-bold text-white/30 shrink-0">
                                                 {project.index}
                                             </span>
                                         </div>
                                     </div>
 
                                     {/* Card Body */}
-                                    <div className="p-5">
-                                        <h3 className="text-lg font-bold text-white mb-3">
+                                    <div className="p-4 sm:p-5">
+                                        <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 sm:mb-3">
                                             {project.title}
                                         </h3>
 
-                                        <div className="flex flex-wrap gap-1.5 mb-4">
+                                        <div className="flex flex-wrap gap-1.5 mb-3.5 sm:mb-4">
                                             {project.tech.map((t) => (
                                                 <span
                                                     key={t}
@@ -204,7 +210,7 @@ export default function ProjectsPage() {
                                 </div>
 
                                 {/* Card Footer */}
-                                <div className="px-5 py-4 border-t border-white/5 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+                                <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-wider">
                                     {project.githubUrl ? (
                                         <a
                                             href={project.githubUrl}
@@ -223,7 +229,7 @@ export default function ProjectsPage() {
                                             href={project.liveUrl}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="inline-flex items-center gap-1 text-purple-400 hover:text-purple-300 font-semibold transition-colors"
+                                            className="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200 font-semibold transition-colors"
                                         >
                                             LAUNCH APP <ArrowUpRight className="w-3.5 h-3.5" />
                                         </a>

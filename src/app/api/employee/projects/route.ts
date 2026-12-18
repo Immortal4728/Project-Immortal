@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 /* ─── In-memory cache (15s TTL) ─── */
 let cachedResponse: { data: any; timestamp: number } | null = null;

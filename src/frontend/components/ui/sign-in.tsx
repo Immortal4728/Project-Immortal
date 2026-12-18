@@ -73,19 +73,19 @@ export const SignInPage: React.FC<SignInPageProps> = ({
     const [showPassword, setShowPassword] = useState(false);
 
     return (
-        <div className="h-[100dvh] flex flex-col md:flex-row font-geist w-[100dvw]">
+        <div className="min-h-[100dvh] md:h-[100dvh] flex flex-col md:flex-row font-geist w-full overflow-x-hidden">
             {/* Left column: sign-in form */}
-            <section className="flex-1 flex items-center justify-center p-8">
+            <section className="flex-1 flex items-center justify-center p-5 sm:p-8">
                 <div className="w-full max-w-md">
-                    <div className="flex flex-col gap-6">
-                        <h1 className="animate-element animate-delay-100 text-4xl md:text-5xl font-semibold leading-tight">{title}</h1>
-                        <p className="animate-element animate-delay-200 text-muted-foreground">{description}</p>
+                    <div className="flex flex-col gap-5 sm:gap-6">
+                        <h1 className="animate-element animate-delay-100 text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight">{title}</h1>
+                        <p className="animate-element animate-delay-200 text-sm sm:text-base text-muted-foreground">{description}</p>
 
-                        <form className="space-y-5" onSubmit={onSignIn}>
+                        <form className="space-y-4 sm:space-y-5" onSubmit={onSignIn}>
                             <div className="animate-element animate-delay-300">
                                 <label className="text-sm font-medium text-muted-foreground">Email Address</label>
                                 <GlassInputWrapper>
-                                    <input name="email" type="email" placeholder="Enter your email address" className="w-full bg-transparent text-sm p-4 rounded-2xl focus:outline-none" />
+                                    <input name="email" type="email" placeholder="Enter your email address" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 rounded-2xl focus:outline-none" />
                                 </GlassInputWrapper>
                             </div>
 
@@ -93,7 +93,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                                 <label className="text-sm font-medium text-muted-foreground">Password</label>
                                 <GlassInputWrapper>
                                     <div className="relative">
-                                        <input name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" className="w-full bg-transparent text-sm p-4 pr-12 rounded-2xl focus:outline-none" />
+                                        <input name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 pr-12 rounded-2xl focus:outline-none" />
                                         <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-3 flex items-center">
                                             {showPassword ? <EyeOff className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" /> : <Eye className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />}
                                         </button>
@@ -105,7 +105,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                                 <div className="animate-element animate-delay-450">
                                     <label className="text-sm font-medium text-muted-foreground">Order ID</label>
                                     <GlassInputWrapper>
-                                        <input name="orderId" type="text" placeholder="e.g. IMM-48392011" className="w-full bg-transparent text-sm p-4 rounded-2xl focus:outline-none tracking-wider" />
+                                        <input name="orderId" type="text" placeholder="e.g. IMM-48392011" className="w-full bg-transparent text-base md:text-sm p-3.5 sm:p-4 rounded-2xl focus:outline-none tracking-wider" />
                                     </GlassInputWrapper>
                                 </div>
                             )}

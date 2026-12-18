@@ -1,15 +1,15 @@
 export default function PrivacyPolicy() {
     return (
-        <main className="min-h-screen bg-black text-white px-6 md:px-12 py-24">
+        <main className="min-h-screen bg-black text-white px-4 sm:px-6 md:px-12 pt-24 pb-14 md:py-24">
             <div className="max-w-4xl mx-auto">
 
                 {/* HEADER */}
-                <header className="mb-16">
+                <header className="mb-8 md:mb-16">
                     <p className="text-sm tracking-widest text-white/50 mb-4">
                         LEGAL
                     </p>
 
-                    <h1 className="text-4xl md:text-5xl font-bold mb-4">
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 md:mb-4">
                         Privacy Policy
                     </h1>
 
@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
                 </header>
 
                 {/* CONTENT */}
-                <article className="prose prose-invert max-w-none
+                <article className="prose prose-invert prose-sm md:prose-base max-w-none break-words
           prose-headings:text-white
           prose-p:text-white/80
           prose-li:text-white/80

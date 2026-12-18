@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/database/supabase";
 import {
     ArrowLeft,
     User,
@@ -15,7 +15,7 @@ import {
     ChevronDown,
     AlertCircle,
 } from "lucide-react";
-import Alert from "@/components/ui/alert";
+import Alert from "@/frontend/components/ui/alert";
 
 /* ─── Types ─── */
 interface Submission {

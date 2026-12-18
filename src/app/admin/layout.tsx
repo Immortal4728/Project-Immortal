@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Menu } from 'lucide-react';
-import { Sidebar } from '@/components/admin/Sidebar';
+import { Sidebar } from '@/frontend/components/admin/Sidebar';
 
 export default function AdminLayout({
     children,

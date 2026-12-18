@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { LogoutModal } from "@/components/ui/logout-modal";
+import { LogoutModal } from "@/frontend/components/ui/logout-modal";
 
 export function SignOutButton() {
     const router = useRouter();

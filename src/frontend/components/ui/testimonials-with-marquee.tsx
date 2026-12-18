@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils"
-import { TestimonialCard, TestimonialAuthor } from "@/components/ui/testimonial-card"
+import { cn } from "@/frontend/lib/utils"
+import { TestimonialCard, TestimonialAuthor } from "@/frontend/components/ui/testimonial-card"
 
 interface TestimonialsSectionProps {
     title: string

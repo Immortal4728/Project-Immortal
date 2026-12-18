@@ -12,7 +12,7 @@ import {
   UserCircle,
   X,
 } from "lucide-react";
-import { SignOutButton } from "@/components/ui/sign-out-button";
+import { SignOutButton } from "@/frontend/components/ui/sign-out-button";
 
 interface SidebarProps {
   isOpen?: boolean;

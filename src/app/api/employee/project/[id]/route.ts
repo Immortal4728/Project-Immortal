@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { query } from "@/lib/db";
+import { query } from "@/database/db";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     const startTime = Date.now();

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import { query } from "@/lib/db";
-import { invalidateStudentSessionCache } from "@/lib/student-cache";
+import { query } from "@/database/db";
+import { invalidateStudentSessionCache } from "@/backend/cache/student-cache";
 
 export async function POST(req: Request) {
     try {
