@@ -761,7 +761,9 @@ export default function SubmissionDetailPage() {
                         <InfoField icon={Phone} label="Phone / WhatsApp">
                             {submission.phone ? (
                                 <a
-                                    href={`https://wa.me/${submission.phone.replace(/\D/g, "").length === 10 ? "91" + submission.phone.replace(/\D/g, "") : submission.phone.replace(/\D/g, "")}`}
+                                    href={`https://wa.me/${submission.phone.replace(/\D/g, "").length === 10 ? "91" + submission.phone.replace(/\D/g, "") : submission.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                                        `Hi ${submission.name || "there"}, regarding your project "${submission.project_title || "submission"}" (${submission.order_id || "Order Pending"}): `
+                                    )}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-sm font-medium text-emerald-400 hover:underline inline-flex items-center gap-1.5"

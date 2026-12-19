@@ -43,10 +43,14 @@ import {
     ShieldCheck,
     Github,
     Receipt,
+    Sun,
+    Moon,
+    MessageCircle,
 } from "lucide-react";
 import { LogoutModal } from "@/frontend/components/ui/logout-modal";
 import { StudentDashboardSkeleton } from "@/frontend/components/ui/dashboard-skeletons";
 import { PaymentReceiptModal } from "@/frontend/components/ui/payment-receipt-modal";
+import { useStudentTheme, resetStudentTheme } from "@/frontend/hooks/use-student-theme";
 
 /* ─── Types ─── */
 
@@ -313,12 +317,12 @@ function ProgressTracker({ status }: { status: string }) {
         <div className="w-full space-y-5">
             {/* Desktop Horizontal Pipeline */}
             <div className="hidden md:block relative pt-2 pb-1">
-                <div className="absolute top-[22px] left-[calc(8.33%)] right-[calc(8.33%)] h-[2px] bg-white/[0.06] rounded-full" />
+                <div className="student-progress-track absolute top-[22px] left-[calc(8.33%)] right-[calc(8.33%)] h-[2px] bg-white/[0.06] rounded-full" />
                 <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(pct / 100) * (100 - 16.66)}%` }}
                     transition={{ duration: 0.7, ease: "easeOut" }}
-                    className="absolute top-[22px] left-[calc(8.33%)] h-[2px] bg-gradient-to-r from-indigo-500 via-emerald-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                    className="student-progress-fill absolute top-[22px] left-[calc(8.33%)] h-[2px] bg-gradient-to-r from-indigo-500 via-emerald-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(52,211,153,0.45)]"
                 />
 
                 <div className="grid grid-cols-6 relative z-10">
@@ -415,6 +419,7 @@ function ProgressTracker({ status }: { status: string }) {
    ──────────────────────────────────────────── */
 export default function StudentDashboardPage() {
     const router = useRouter();
+    const { isLight, toggleTheme } = useStudentTheme();
     const [projects, setProjects] = useState<Project[]>([]);
     const [selectedIdx, setSelectedIdx] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -675,6 +680,7 @@ export default function StudentDashboardPage() {
     };
 
     const handleConfirmLogout = async () => {
+        resetStudentTheme();
         await fetch("/api/logout", { method: "POST" });
         window.location.href = "/";
     };
@@ -740,12 +746,16 @@ export default function StudentDashboardPage() {
     };
 
     if (loading) {
-        return <StudentDashboardSkeleton />;
+        return (
+            <div className={`student-dashboard ${isLight ? "student-theme-light" : ""}`}>
+                <StudentDashboardSkeleton />
+            </div>
+        );
     }
 
     if (error) {
         return (
-            <div className="min-h-screen bg-[#05060a] flex items-center justify-center p-6 font-[family-name:var(--font-body)]">
+            <div className={`student-dashboard ${isLight ? "student-theme-light" : ""} min-h-screen bg-[#05060a] flex items-center justify-center p-6 font-[family-name:var(--font-body)]`}>
                 <div className="max-w-md w-full bg-[#090b12]/90 border border-white/[0.08] backdrop-blur-2xl rounded-2xl p-8 text-center space-y-4 shadow-2xl">
                     <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto">
                         <XCircle className="w-6 h-6 text-rose-400" />
@@ -764,6 +774,9 @@ export default function StudentDashboardPage() {
     }
 
     const project = projects[selectedIdx] || projects[0];
+    const whatsappHref = `https://wa.me/918328465473?text=${encodeURIComponent(
+        `Hi Project Immortal team, regarding "${project?.project_title || "my project"}" (${project?.name || "Student"}): `
+    )}`;
     const coreDocKeys = new Set(DOCUMENT_TYPES.map((d) => d.key));
     const docsUploadedCount = DOCUMENT_TYPES.filter(({ key }) =>
         (project?.files || []).some((d) => d.document_type === key)
@@ -773,11 +786,11 @@ export default function StudentDashboardPage() {
     );
 
     return (
-        <div className="relative min-h-screen bg-[#05060a] text-white font-[family-name:var(--font-body)] overflow-x-hidden">
-            {/* Ambient Obsidian Glows */}
+        <div className={`student-dashboard ${isLight ? "student-theme-light" : ""} relative min-h-screen bg-[#05060a] text-white font-[family-name:var(--font-body)] overflow-x-hidden`}>
+            {/* Ambient Glows */}
             <div className="pointer-events-none fixed inset-0 overflow-hidden">
-                <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-indigo-500/[0.07] blur-[140px]" />
-                <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-emerald-500/[0.06] blur-[140px]" />
+                <div className="student-ambient-a absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-indigo-500/[0.07] blur-[140px]" />
+                <div className="student-ambient-b absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-emerald-500/[0.06] blur-[140px]" />
             </div>
 
             <motion.div
@@ -788,28 +801,60 @@ export default function StudentDashboardPage() {
             >
                 {/* ─── Top Portal Bar ─── */}
                 <header className="flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4 pb-2">
-                    <div className="flex items-center justify-center sm:justify-start gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-black/60 border border-white/[0.12] overflow-hidden flex items-center justify-center shadow-lg shrink-0">
-                            <img
-                                src="/company-logo.png"
-                                alt="Project Immortal"
-                                className="w-full h-full object-cover"
-                            />
-                        </div>
-                        <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold tracking-tight text-white font-[family-name:var(--font-heading)] whitespace-nowrap">
-                                    Project Immortal
-                                </span>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-mono uppercase tracking-[0.18em] text-emerald-400">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                    Student Portal
-                                </span>
+                    <div className="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-black/60 border border-white/[0.12] overflow-hidden flex items-center justify-center shadow-lg shrink-0">
+                                <img
+                                    src="/company-logo.png"
+                                    alt="Project Immortal"
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-bold tracking-tight text-white font-[family-name:var(--font-heading)] whitespace-nowrap">
+                                        Project Immortal
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-mono uppercase tracking-[0.18em] text-emerald-400">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                        <span className="hidden min-[380px]:inline">Student Portal</span>
+                                        <span className="min-[380px]:hidden">Student</span>
+                                    </span>
+                                </div>
                             </div>
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                            title={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                            className="student-header-theme-btn sm:hidden inline-flex items-center justify-center gap-1.5 min-h-[38px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer shrink-0"
+                        >
+                            {isLight ? (
+                                <Moon className="w-3.5 h-3.5 shrink-0" />
+                            ) : (
+                                <Sun className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span className="hidden min-[430px]:inline">{isLight ? "Dark" : "Light"}</span>
+                        </button>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                            title={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                            className="student-header-theme-btn hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                            {isLight ? (
+                                <Moon className="w-3.5 h-3.5 shrink-0" />
+                            ) : (
+                                <Sun className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span>{isLight ? "Dark" : "Light"}</span>
+                        </button>
                         <button
                             onClick={() => {
                                 setIsFirstLoginPrompt(false);
@@ -864,7 +909,7 @@ export default function StudentDashboardPage() {
                     § 1 — Hero Student & Project Identity Banner
                    ═══════════════════════════════════════════ */}
                 <section className="relative rounded-2xl bg-[#090b12]/85 border border-white/[0.07] backdrop-blur-2xl overflow-hidden shadow-[0_24px_64px_-24px_rgba(0,0,0,0.85)]">
-                    <div className="h-[2px] w-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-transparent" />
+                    <div className="student-accent-strip h-[2px] w-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-transparent" />
                     <div className="p-5 sm:p-7 lg:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                         <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left gap-4 sm:gap-5 min-w-0">
                             {/* Circular Avatar */}
@@ -872,7 +917,7 @@ export default function StudentDashboardPage() {
                                 className="relative shrink-0 group/avatar cursor-pointer"
                                 onClick={() => fileInputRef.current?.click()}
                             >
-                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500/20 to-emerald-500/15 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold ring-2 ring-emerald-400/25 ring-offset-2 ring-offset-[#090b12] shadow-xl">
+                                <div className="student-avatar-ring w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br from-indigo-500/20 to-emerald-500/15 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold ring-2 ring-emerald-400/25 ring-offset-2 ring-offset-[#090b12] shadow-xl">
                                     {project?.student_profile_photo ? (
                                         <img
                                             src={project.student_profile_photo}
@@ -975,7 +1020,7 @@ export default function StudentDashboardPage() {
 
                 {/* ─── GitHub Handover Prompt (shown prominently until provided) ─── */}
                 {!project?.github_username && (
-                    <section className="relative rounded-2xl bg-gradient-to-r from-indigo-500/[0.1] via-[#090b12]/90 to-emerald-500/[0.08] border border-indigo-400/25 backdrop-blur-xl p-5 sm:p-6 shadow-[0_18px_50px_-20px_rgba(99,102,241,0.4)]">
+                    <section className="student-handover-prompt relative rounded-2xl bg-gradient-to-r from-indigo-500/[0.1] via-[#090b12]/90 to-emerald-500/[0.08] border border-indigo-400/25 backdrop-blur-xl p-5 sm:p-6 shadow-[0_18px_50px_-20px_rgba(99,102,241,0.4)]">
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                             <div className="flex items-start gap-3.5">
                                 <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center shrink-0 mt-0.5">
@@ -1023,21 +1068,23 @@ export default function StudentDashboardPage() {
                 )}
 
                 {/* ═══════════════════════════════════════════
-                    § 2 — Live Pipeline Progress
+                    § 2 — Live Pipeline Progress (Desktop only)
                    ═══════════════════════════════════════════ */}
-                <GlassCard
-                    eyebrow="Delivery Lifecycle"
-                    title="Project Progress"
-                    icon={Clock}
-                    accent="emerald"
-                    rightSlot={
-                        <span className="text-xs font-mono text-zinc-400 bg-white/[0.03] border border-white/[0.06] px-3 py-1 rounded-full">
-                            Stage {getStageIndex(project?.progress_stage || project?.status || "pending") + 1} of {STAGES.length}
-                        </span>
-                    }
-                >
-                    <ProgressTracker status={project?.progress_stage || project?.status || "pending"} />
-                </GlassCard>
+                <div className="hidden md:block">
+                    <GlassCard
+                        eyebrow="Delivery Lifecycle"
+                        title="Project Progress"
+                        icon={Clock}
+                        accent="emerald"
+                        rightSlot={
+                            <span className="text-xs font-mono text-zinc-400 bg-white/[0.03] border border-white/[0.06] px-3 py-1 rounded-full">
+                                Stage {getStageIndex(project?.progress_stage || project?.status || "pending") + 1} of {STAGES.length}
+                            </span>
+                        }
+                    >
+                        <ProgressTracker status={project?.progress_stage || project?.status || "pending"} />
+                    </GlassCard>
+                </div>
 
                 {/* ═══════════════════════════════════════════
                     § 3 — Project Overview
@@ -1397,11 +1444,11 @@ export default function StudentDashboardPage() {
                                             </button>
                                         </div>
                                     ) : (
-                                        <span className="text-[11px] font-mono text-amber-300">Required for transfer</span>
+                                        <span className="text-[11px] font-mono text-amber-300">Submit in section above</span>
                                     )}
                                 </div>
 
-                                {(!project?.github_username || editingGithub) && (
+                                {project?.github_username && editingGithub && (
                                     <form onSubmit={handleSaveGithub} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                                         <input
                                             type="text"
@@ -1418,23 +1465,21 @@ export default function StudentDashboardPage() {
                                             >
                                                 {savingGithub ? "Saving..." : "Save"}
                                             </button>
-                                            {editingGithub && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setEditingGithub(false);
-                                                        setGithubFeedback(null);
-                                                    }}
-                                                    className="h-9 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-xs text-zinc-400 cursor-pointer"
-                                                >
-                                                    Cancel
-                                                </button>
-                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditingGithub(false);
+                                                    setGithubFeedback(null);
+                                                }}
+                                                className="min-h-[42px] sm:h-9 sm:min-h-0 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-xs text-zinc-400 cursor-pointer"
+                                            >
+                                                Cancel
+                                            </button>
                                         </div>
                                     </form>
                                 )}
 
-                                {githubFeedback && (
+                                {project?.github_username && githubFeedback && (
                                     <p className={`text-[11px] ${githubFeedback.type === "error" ? "text-rose-400" : "text-emerald-400"}`}>
                                         {githubFeedback.text}
                                     </p>
@@ -1499,16 +1544,27 @@ export default function StudentDashboardPage() {
                         accent="teal"
                         className="lg:col-span-7"
                         rightSlot={
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSupportFeedback(null);
-                                    setSupportModalOpen(true);
-                                }}
-                                className="min-h-[40px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer"
-                            >
-                                + New Request
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <a
+                                    href={whatsappHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="student-whatsapp-btn inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/35 text-xs font-semibold text-[#4ADE80] transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                                    WhatsApp Support
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSupportFeedback(null);
+                                        setSupportModalOpen(true);
+                                    }}
+                                    className="student-new-request-btn min-h-[40px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                    + New Request
+                                </button>
+                            </div>
                         }
                     >
                         {supportRequests.length > 0 ? (
@@ -1553,7 +1609,7 @@ export default function StudentDashboardPage() {
                             <EmptyState
                                 icon={MessageSquare}
                                 title="No support requests yet"
-                                message="Need a change or have a question? Click '+ New Request' above and your team will be notified right away."
+                                message="Need a change or have a question? Chat on WhatsApp Support or click '+ New Request' above and your team will be notified right away."
                             />
                         )}
                     </GlassCard>
@@ -1583,7 +1639,7 @@ export default function StudentDashboardPage() {
                         onClick={() => { setCropModalOpen(false); setCropImage(null); }}
                     />
                     <div className="relative bg-[#090b12]/95 border border-white/[0.08] backdrop-blur-2xl rounded-2xl shadow-2xl w-full max-w-[480px] overflow-hidden">
-                        <div className="h-[2px] w-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-transparent" />
+                        <div className="student-accent-strip h-[2px] w-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-transparent" />
                         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
                             <div>
                                 <h3 className="text-base font-bold text-white tracking-tight font-[family-name:var(--font-heading)]">
@@ -1599,7 +1655,7 @@ export default function StudentDashboardPage() {
                             </button>
                         </div>
 
-                        <div className="relative w-full h-[260px] sm:h-[320px] bg-black">
+                        <div className="student-crop-stage relative w-full h-[260px] sm:h-[320px] bg-black">
                             <Cropper
                                 image={cropImage}
                                 crop={crop}
@@ -1671,7 +1727,7 @@ export default function StudentDashboardPage() {
                         }}
                     />
                     <div className="relative bg-[#090b12]/95 border border-white/[0.08] backdrop-blur-2xl rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
-                        <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400 via-indigo-500 to-transparent" />
+                        <div className="student-accent-strip h-[2px] w-full bg-gradient-to-r from-emerald-400 via-indigo-500 to-transparent" />
                         <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/[0.06]">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1786,7 +1842,7 @@ export default function StudentDashboardPage() {
                         }}
                     />
                     <div className="relative bg-[#090b12]/95 border border-white/[0.08] backdrop-blur-2xl rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
-                        <div className="h-[2px] w-full bg-gradient-to-r from-emerald-400 via-indigo-500 to-transparent" />
+                        <div className="student-accent-strip h-[2px] w-full bg-gradient-to-r from-emerald-400 via-indigo-500 to-transparent" />
                         <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/[0.06]">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">

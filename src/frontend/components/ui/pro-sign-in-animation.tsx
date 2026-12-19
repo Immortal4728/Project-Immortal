@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { EyeOff, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
+import { EyeOff, AlertCircle, Loader2, CheckCircle2, Sun, Moon } from "lucide-react";
+import { useStudentTheme } from "@/frontend/hooks/use-student-theme";
 
 const ringSizes = [300, 372, 452, 542, 644, 758, 884, 1000];
 
@@ -33,6 +34,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
     prefillNotice = false,
 }) => {
     const portalRef = useRef<HTMLDivElement>(null);
+    const { isLight, toggleTheme } = useStudentTheme({ resetOnMount: true });
     const [hovering, setHovering] = useState(false);
     const [email, setEmail] = useState(initialEmail);
     const [password, setPassword] = useState(initialPassword);
@@ -53,8 +55,11 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
         ).matches;
+        const isMobileOrTouch = window.matchMedia(
+            "(max-width: 767px), (pointer: coarse)"
+        ).matches;
 
-        if (reducedMotion) return;
+        if (reducedMotion || isMobileOrTouch) return;
 
         let frame = 0;
         let px = 0;
@@ -96,7 +101,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
     return (
         <div
             ref={portalRef}
-            className={`floo-signin ${hovering ? "is-hovering" : ""}`}
+            className={`floo-signin ${hovering ? "is-hovering" : ""} ${isLight ? "student-theme-light" : ""}`}
         >
             {/* SVG icon definitions */}
             <svg className="floo-defs" aria-hidden="true">
@@ -146,9 +151,9 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                         x2="1700"
                         y2="1700"
                     >
-                        <stop stopColor="#02EEFF" />
-                        <stop offset=".55" stopColor="#818CF8" />
-                        <stop offset="1" stopColor="#4B64BF" />
+                        <stop stopColor={isLight ? "#A67C52" : "#02EEFF"} />
+                        <stop offset=".55" stopColor={isLight ? "#DCC6A0" : "#818CF8"} />
+                        <stop offset="1" stopColor={isLight ? "#8F6842" : "#4B64BF"} />
                     </linearGradient>
                 </defs>
 
@@ -182,7 +187,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
             {/* Header */}
             <header className="top">
                 <Link href="/" className="inline-flex items-center gap-2.5 group">
-                    <div className="relative w-9 h-9 rounded-full bg-[#05070d] border border-white/15 overflow-hidden shrink-0">
+                    <div className="student-brand-logo relative w-9 h-9 rounded-full bg-[#05070d] border border-white/15 overflow-hidden shrink-0">
                         <Image
                             src="/company-logo.png"
                             alt="Project Immortal"
@@ -191,12 +196,28 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                             className="object-cover scale-[1.22]"
                         />
                     </div>
-                    <span className="text-sm font-bold tracking-tight text-white">
+                    <span className="student-brand-name text-sm font-bold tracking-tight text-white">
                         Project Immortal
                     </span>
                 </Link>
 
                 <div className="join">
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        className="student-theme-toggle whitespace-nowrap"
+                        aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                        title={isLight ? "Switch to dark theme" : "Switch to light theme"}
+                    >
+                        {isLight ? (
+                            <Moon className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                            <Sun className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span className="hidden min-[420px]:inline">
+                            {isLight ? "Dark" : "Light"}
+                        </span>
+                    </button>
                     <Link href="/" className="whitespace-nowrap">
                         <span className="hidden min-[380px]:inline">Back to Studio</span>
                         <span className="min-[380px]:hidden">Back</span>
@@ -227,7 +248,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                     </p>
 
                     {prefillNotice && !error && (
-                        <div className="rise mb-4 flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs text-emerald-300 backdrop-blur-md">
+                        <div className="student-prefill-banner rise mb-4 flex items-start gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs text-emerald-300 backdrop-blur-md">
                             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                             <span>Credentials pre-filled from your approval email — click <strong>Sign in</strong> to continue.</span>
                         </div>
@@ -236,7 +257,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                     {error && (
                         <div
                             role="alert"
-                            className="rise mb-4 flex items-start gap-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-3 text-xs text-rose-300 backdrop-blur-md"
+                            className="student-error-banner rise mb-4 flex items-start gap-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-3 text-xs text-rose-300 backdrop-blur-md"
                         >
                             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                             <span>{error}</span>
@@ -245,7 +266,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-1.5 rise" style={{ animationDelay: "0.2s" }}>
-                            <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 pl-1">
+                            <span className="student-field-label block text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 pl-1">
                                 Email Address
                             </span>
                             <label className="field">
@@ -263,7 +284,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                         </div>
 
                         <div className="space-y-1.5 rise" style={{ animationDelay: "0.25s" }}>
-                            <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 pl-1">
+                            <span className="student-field-label block text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400 pl-1">
                                 Password
                             </span>
                             <label className="field">
@@ -280,7 +301,7 @@ export const ProSignInAnimation: React.FC<ProSignInAnimationProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((prev) => !prev)}
-                                    className="text-zinc-500 hover:text-cyan-300 transition-colors shrink-0 cursor-pointer flex items-center"
+                                    className="student-eye-toggle text-zinc-500 hover:text-cyan-300 transition-colors shrink-0 cursor-pointer flex items-center"
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
                                     {showPassword ? (

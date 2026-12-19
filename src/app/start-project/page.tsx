@@ -251,7 +251,7 @@ export default function StartProjectPage() {
                                                 value={phone}
                                                 onChange={(e) => setPhone(e.target.value)}
                                                 className={inputClass}
-                                                placeholder="+91 98765 43210"
+                                                placeholder="+91 9876X XXXXX"
                                             />
                                             {validationErrors.phone && (
                                                 <p className="text-xs text-rose-400 mt-1">{validationErrors.phone}</p>
