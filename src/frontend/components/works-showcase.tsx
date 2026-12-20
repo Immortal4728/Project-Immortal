@@ -104,7 +104,7 @@ export const clientWorks: NotableProject[] = [
             "Lightweight authentication and credential-keeping web app designed for fast, secure access and clean session management.",
         tech: ["NEXT.JS", "AUTH", "TYPESCRIPT", "TAILWINDCSS"],
         image: "/projects/loginkeep.jpg",
-        liveUrl: "https://loginkeep.vercel.app/",
+        liveUrl: "https://login-keep.vercel.app/",
         githubUrl: "https://github.com/servicorex/login-keep",
     },
     {
