@@ -4,22 +4,35 @@ import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ShaderAnimation } from "@/frontend/components/ui/shader-animation";
 
+const INTRO_STORAGE_KEY = "pi_intro_shown";
+
 export default function LoadingScreen({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const isHome = pathname === "/";
-    const [loading, setLoading] = useState<boolean>(isHome);
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
-        if (pathname !== "/") {
+        if (!isHome) {
             setLoading(false);
             return;
         }
+
+        try {
+            if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === "1") {
+                setLoading(false);
+                return;
+            }
+            window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+        } catch {
+            // If storage is unavailable, fall through and show intro once per mount.
+        }
+
         setLoading(true);
         const t = setTimeout(() => {
             setLoading(false);
         }, 3500);
         return () => clearTimeout(t);
-    }, [pathname]);
+    }, [isHome]);
 
     if (isHome && loading) {
         return (

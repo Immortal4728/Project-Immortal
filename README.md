@@ -1,400 +1,87 @@
 <div align="center">
+  <img src="public/company-logo.png" alt="Project Immortal Logo" width="88" height="88" style="border-radius: 50%;" />
+  <h1>Project Immortal</h1>
+  <p><strong>Engineering Ideas Into Real Software.</strong></p>
+  <p>
+    A software engineering studio founded and led by <strong>Karumanchi Rishi Chowdary</strong>, building production-grade full-stack web applications, Android apps, AI/ML systems, cloud platforms, and IoT solutions with end-to-end documentation and direct GitHub repository handover.
+  </p>
 
-# ⚡ Project Immortal
+  <p>
+    <a href="https://project-immortal.vercel.app"><strong>Live Website</strong></a> ·
+    <a href="https://project-immortal.vercel.app/our-works"><strong>Our Works</strong></a> ·
+    <a href="https://project-immortal.vercel.app/client-works"><strong>Client Works</strong></a> ·
+    <a href="https://project-immortal.vercel.app/start-project"><strong>Start a Project</strong></a>
+  </p>
 
-### Engineering Ideas Into Real Software
-
-A full-stack project management platform built for engineering students,
-administrators, and employees to collaborate on final-year and production-grade software projects.
-
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
-[![Firebase](https://img.shields.io/badge/Firebase-Auth-FFCA28?logo=firebase)](https://firebase.google.com/)
-[![InsForge](https://img.shields.io/badge/InsForge-BaaS-10B981)](https://insforge.app/)
-
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
+    <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
+  </p>
 </div>
 
 ---
 
-## 📋 Table of Contents
+## About the Studio
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Architecture](#-architecture)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Role-Based Access](#-role-based-access)
-- [API Endpoints](#-api-endpoints)
-- [Deployment](#-deployment)
-- [License](#-license)
+**Project Immortal** bridges the gap between concepts and production software. Every engagement includes custom architecture, a dedicated live tracking portal, academic and engineering documentation packages, and complete source ownership via direct GitHub repository transfer.
+
+<p align="center">
+  <img src="public/banners/banner-wave.jpg" alt="Project Immortal Banner" width="49%" />
+  <img src="public/banners/banner-orbit.jpg" alt="Project Immortal Orbit Banner" width="49%" />
+</p>
 
 ---
 
-## 🌟 Overview
+## Platform Architecture
 
-**Project Immortal** is a multi-role web platform that connects students with a professional engineering team. Students can submit project ideas, track progress, and access project documentation — while admins manage submissions, schedule meetings, upload project files, and monitor platform analytics.
+The platform is organized into four role-based experiences:
 
-The platform features three distinct portals:
-
-| Portal | Purpose |
-|--------|---------|
-| 🎓 **Student Portal** | Submit projects, track progress, view documents, manage profile |
-| 🛡️ **Admin Portal** | Review submissions, manage users, upload documents, update project stages |
-| 👷 **Employee Portal** | Access assigned projects, upload documentation files |
-
----
-
-## ✨ Features
-
-### Public Website
-- **Animated Landing Page** — WebGL shader background, 3D elements via React Three Fiber
-- **Services Section** — Core domain showcase (AI/ML, Web Dev, Mobile, etc.)
-- **Testimonials** — Client reviews with marquee animation
-- **Project Submission Form** — Students can submit project requests directly
-- **Contact Section** — Business info and project intake CTA
-- **Why Us Page** — Company advantages and differentiators
-- **Terms & Privacy Policy** — Legal compliance pages
-
-### Student Dashboard
-- **Project Progress Tracker** — 6-stage visual pipeline (Submitted → Review → Approved → Development → Delivery → Completed)
-- **Project Overview** — Title, domain, description, submission date, order ID
-- **Meeting Info** — View scheduled meeting links, dates, and times
-- **Project Documents** — Download uploaded files (Record, PPT, Viva, Notes)
-- **Profile Photo Upload** — Crop & upload avatar with real-time preview
-- **Status Badge** — Dynamic status indicators (Pending, Approved, In Development, etc.)
-
-### Admin Portal
-- **Dashboard** — Overview metrics and system health
-- **Project Submissions** — Review, approve, or reject student submissions
-- **Customer Management** — View approved students with project cards
-  - Schedule meetings with date/time/link
-  - Upload project documentation (Record, PPT, Viva, Notes)
-  - Update project progress stage
-  - View project details
-- **User Management** — Activate/deactivate employee accounts
-- **Platform Analytics** — Real-time metrics and data visualizations (via Recharts)
-- **Admin Profile** — Firebase-authenticated admin with verified session badge
-- **Email Notifications** — Automated approval emails with credentials via Gmail SMTP
-
-### Employee Portal
-- **Project Workspace** — Document management for assigned projects
-- **File Upload/Replace/Delete** — Direct InsForge storage operations
-- **Document Type Slots** — Record, PPT, Viva Questions, Internal Notes
-
-### Security & Auth
-- **Firebase Authentication** — Email/password with email verification
-- **Admin Email Whitelist** — Configurable via environment variables
-- **Middleware Protection** — Route-level auth for all admin and employee routes
-- **Session Cookies** — Secure token management for students and employees
-- **OTP Verification** — Email-based verification flow
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| [Next.js](https://nextjs.org/) | 16.1.6 | React framework with App Router, SSR, API routes |
-| [React](https://react.dev/) | 19.2.3 | UI component library |
-| [TypeScript](https://www.typescriptlang.org/) | 5.x | Type-safe JavaScript |
-| [Tailwind CSS](https://tailwindcss.com/) | 4.x | Utility-first CSS framework |
-| [Framer Motion](https://www.framer.com/motion/) | 12.35.0 | Page transitions & micro-animations |
-| [Lucide React](https://lucide.dev/) | 0.575.0 | Icon library |
-| [Recharts](https://recharts.org/) | 3.8.0 | Data visualization charts |
-| [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/) | 9.5.0 | 3D WebGL rendering |
-| [Three.js](https://threejs.org/) | 0.183.2 | 3D graphics engine (via R3F) |
-| [React Easy Crop](https://github.com/ValentinH/react-easy-crop) | 5.5.6 | Image cropping for profile photos |
-| [Radix UI](https://www.radix-ui.com/) | 1.4.3 | Accessible UI primitives (Avatar, Slot) |
-| [Class Variance Authority](https://cva.style/) | 0.7.1 | Component variant management |
-
-### Backend & Services
-
-| Technology | Purpose |
-|------------|---------|
-| [InsForge SDK](https://insforge.app/) | Backend-as-a-Service (Database, Storage, Functions) |
-| [Firebase Auth](https://firebase.google.com/products/auth) | Admin authentication (email/password + verification) |
-| [Firebase Admin SDK](https://firebase.google.com/docs/admin/setup) | Server-side token verification |
-| [PostgreSQL](https://www.postgresql.org/) | Primary database (via InsForge PostgREST API) |
-| [Nodemailer](https://nodemailer.com/) | Email delivery (Gmail SMTP for approval notifications) |
-| [bcrypt.js](https://github.com/dcodeIO/bcrypt.js) | Password hashing for employee accounts |
-| [jose](https://github.com/panva/jose) | JWT token handling |
-
-### Database Schema
-
-| Table | Purpose |
-|-------|---------|
-| `project_requests` | Student submissions, status, credentials, progress stage |
-| `project_files` | Uploaded documents (per project & document type) |
-| `project_submissions` | Initial project submission intake |
-| `employees` | Admin and employee user accounts |
-
-### Storage
-
-| Bucket | Purpose |
-|--------|---------|
-| `project_files` | Student project documentation (PDF, DOCX, PPT, TXT) |
-
-### Dev Tools
-
-| Tool | Purpose |
-|------|---------|
-| [ESLint](https://eslint.org/) | Code linting |
-| [PostCSS](https://postcss.org/) | CSS processing |
-| [shadcn/ui](https://ui.shadcn.com/) | Pre-built UI components |
-
----
-
-## 🏗️ Architecture
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                        Client (Browser)                    │
-│                                                            │
-│  ┌──────────┐  ┌──────────────┐  ┌──────────────────────┐  │
-│  │ Public   │  │ Student      │  │ Admin / Employee     │  │
-│  │ Website  │  │ Dashboard    │  │ Portal               │  │
-│  └─────┬────┘  └──────┬───────┘  └──────────┬───────────┘  │
-└────────┼──────────────┼─────────────────────┼──────────────┘
-         │              │                     │
-         ▼              ▼                     ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Next.js App Router (API Routes)            │
-│                                                             │
-│  /api/submit      /api/student/*     /api/admin/*           │
-│  /api/auth/*      /api/employee/*    /api/logout            │
-│                                                             │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │              Middleware (Auth Guard)                   │ │
-│  │  • Firebase token verification for admin routes        │ │
-│  │  • Session cookie checks for employee/student routes   │ │
-│  └────────────────────────────────────────────────────────┘ │
-└──────┬──────────────────────────┬───────────────────────────┘
-       │                          │
-       ▼                          ▼
-┌──────────────┐         ┌──────────────────┐
-│  Firebase    │         │    InsForge      │
-│  Auth        │         │  (BaaS)          │
-│              │         │                  │
-│ • Sign-in    │         │ • PostgreSQL DB  │
-│ • Verify     │         │ • File Storage   │
-│ • ID Tokens  │         │ • Raw SQL API    │
-└──────────────┘         └──────────────────┘
-```
-
----
-
-## 📁 Project Structure
-
-```
-project_immortal/
-├── public/                     # Static assets (logos, team photos)
-├── src/
-│   ├── app/
-│   │   ├── page.tsx            # Landing page (Hero, Services, Contact)
-│   │   ├── layout.tsx          # Root layout with fonts & loading screen
-│   │   ├── globals.css         # Global styles & Tailwind config
-│   │   ├── start-project/      # Project submission form
-│   │   ├── why-us/             # Company advantages page
-│   │   ├── login/              # Admin login (Firebase)
-│   │   ├── verify-email/       # Email verification flow
-│   │   ├── terms/              # Terms of Service
-│   │   ├── privacy-policy/     # Privacy Policy
-│   │   │
-│   │   ├── student/
-│   │   │   ├── login/          # Student login page
-│   │   │   └── dashboard/      # Student dashboard (progress, docs, profile)
-│   │   │
-│   │   ├── employee/
-│   │   │   ├── login/          # Employee login page
-│   │   │   └── project/[id]/   # Project documentation workspace
-│   │   │
-│   │   ├── admin/
-│   │   │   ├── layout.tsx      # Admin sidebar layout
-│   │   │   ├── dashboard/      # Admin overview dashboard
-│   │   │   ├── profile/        # Admin profile + customer management
-│   │   │   ├── submissions/    # Project submission review
-│   │   │   ├── customers/      # Customer directory
-│   │   │   ├── users/          # Employee management
-│   │   │   ├── analytics/      # Platform analytics & charts
-│   │   │   └── verify-otp/     # OTP verification
-│   │   │
-│   │   └── api/
-│   │       ├── submit/         # Project submission endpoint
-│   │       ├── auth/           # Authentication endpoints
-│   │       ├── logout/         # Session termination
-│   │       ├── student/        # Student session, login, profile, project
-│   │       ├── employee/       # Employee login, logout, projects, upload
-│   │       └── admin/          # Admin profile, employees, submissions, analytics
-│   │
-│   ├── components/
-│   │   ├── navbar.tsx          # Site navigation bar
-│   │   ├── ClientLayout.tsx    # Client-side layout wrapper
-│   │   ├── CustomCursor.tsx    # Custom cursor animation
-│   │   ├── LoadingScreen.tsx   # Initial loading animation
-│   │   ├── admin-documents-workspace.tsx  # Admin document manager
-│   │   ├── sections/           # Landing page sections
-│   │   │   ├── Services.tsx
-│   │   │   ├── Testimonials.tsx
-│   │   │   ├── TextMarquee.tsx
-│   │   │   └── WhatWeEngineer.tsx
-│   │   └── ui/                 # Reusable UI components
-│   │       ├── animated-web3-landing-page.tsx
-│   │       ├── web-gl-shader.tsx
-│   │       ├── modern-stunning-sign-in.tsx
-│   │       ├── footer-section.tsx
-│   │       ├── testimonial-card.tsx
-│   │       └── ...
-│   │
-│   └── lib/
-│       ├── db.ts               # InsForge raw SQL query helper
-│       ├── firebase.ts         # Firebase client initialization
-│       ├── insforge.ts         # InsForge SDK client
-│       ├── supabase.ts         # Supabase client (legacy)
-│       ├── verify-admin.ts     # Firebase Admin token verification
-│       ├── otp-store.ts        # OTP management
-│       ├── types.ts            # Shared TypeScript types
-│       └── utils.ts            # Utility functions
-│
-├── .env.example                # Environment variable template
-├── .gitignore                  # Git ignore rules
-├── package.json                # Dependencies & scripts
-├── tsconfig.json               # TypeScript configuration
-├── next.config.ts              # Next.js configuration
-└── README.md                   # This file
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js** 18+ and **npm**
-- **Firebase** project with Authentication enabled (Email/Password)
-- **InsForge** account with a configured backend
-
-### Installation
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/project-immortal.git
-cd project-immortal
-
-# 2. Install dependencies
-npm install
-
-# 3. Set up environment variables
-cp .env.example .env.local
-# Edit .env.local with your actual credentials
-
-# 4. Start the development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the application.
-
-### Build for Production
-
-```bash
-npm run build
-npm start
-```
-
----
-
-## 🔐 Environment Variables
-
-Create a `.env.local` file using `.env.example` as a template:
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `NEXT_PUBLIC_INSFORGE_URL` | ✅ | InsForge backend URL |
-| `NEXT_PUBLIC_INSFORGE_ANON_KEY` | ✅ | InsForge anonymous API key |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | ✅ | Firebase Web API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | ✅ | Firebase auth domain |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | ✅ | Firebase project ID |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | ✅ | Firebase storage bucket |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | ✅ | Firebase messaging sender ID |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | ✅ | Firebase app ID |
-| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | ⬜ | Firebase analytics measurement ID |
-| `ADMIN_EMAILS` | ✅ | Comma-separated admin email whitelist |
-| `NEXT_PUBLIC_ADMIN_EMAILS` | ✅ | Client-side admin email whitelist |
-| `EMAIL_USER` | ✅ | Gmail address for sending emails |
-| `EMAIL_PASS` | ✅ | Gmail app password for SMTP |
-| `NEXT_PUBLIC_SUPABASE_URL` | ⬜ | Supabase URL (legacy) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ⬜ | Supabase anon key (legacy) |
-| `DATABASE_URL` | ⬜ | Direct database connection string |
-| `JWT_SECRET` | ⬜ | JWT signing secret |
-
----
-
-## 👥 Role-Based Access
-
-| Role | Auth Method | Routes | Capabilities |
-|------|-------------|--------|--------------|
-| **Public** | None | `/`, `/why-us`, `/start-project` | Browse site, submit projects |
-| **Student** | Email + Order ID | `/student/*` | View dashboard, track progress, download docs |
-| **Employee** | Email + Password (DB) | `/employee/*` | Manage project documents |
-| **Admin** | Firebase (Email/Password) | `/admin/*` | Full platform control |
-
----
-
-## 🔌 API Endpoints
-
-### Public
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/submit` | Submit a new project request |
-
-### Student
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/student/login` | Student authentication |
-| `GET` | `/api/student/session` | Get current student session & project data |
-| `GET` | `/api/student/project` | Fetch student project details |
-| `POST` | `/api/student/profile/upload` | Upload profile photo |
-| `POST` | `/api/student/logout` | End student session |
-
-### Employee
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/employee/login` | Employee authentication |
-| `GET` | `/api/employee/project/[id]` | Get assigned project details |
-| `POST` | `/api/employee/upload` | Upload project files |
-| `POST` | `/api/employee/logout` | End employee session |
-
-### Admin (Protected by Firebase middleware)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/admin/profile` | Get admin profile data |
-| `GET` | `/api/admin/submissions` | List all project submissions |
-| `POST` | `/api/admin/update-status` | Approve/reject submissions |
-| `GET` | `/api/admin/employees` | List all employees |
-| `PATCH` | `/api/admin/employees/[id]` | Activate/deactivate employee |
-| `DELETE` | `/api/admin/employees/[id]` | Delete employee account |
-| `GET` | `/api/admin/customers` | List approved customers |
-| `GET` | `/api/admin/analytics` | Platform analytics data |
-| `GET` | `/api/admin/dashboard` | Dashboard metrics |
+| Surface | Route | Description |
+| :--- | :--- | :--- |
+| **Public Studio** | `/`, `/about`, `/why-us`, `/our-works`, `/client-works`, `/start-project` | Brand website, flagship & client showcases, and project intake form with instant Telegram alerts. |
+| **Student / Client Portal** | `/student/login`, `/student/dashboard` | Dedicated workspace with pre-filled login links, **Dark & Champagne Light** themes, live delivery stages, document downloads (Record, PPT, Viva Questions, Project ZIP), GitHub repo handover confirmation, printable ticket-style payment receipts, in-app support tickets, and pre-filled WhatsApp Support. |
+| **Employee Workspace** | `/employee/login`, `/employee/dashboard` | Internal dashboard for assigned projects, deliverables, and document uploads. |
+| **Admin Console** | `/admin-login`, `/admin/*` | Operations hub for submission review, automated credential emailing, multi-admin Telegram alerts, pricing & partial/full payment tracking, GitHub transfer management, client & employee management, and support queue resolution. |
 
 ---
 
 
-## 📄 License
-
-This project is proprietary software developed by the Project Immortal team.
-
----
+## Tech Stack
 
 <div align="center">
 
-**Built with ❤️ by the Project Immortal Engineering Team**
-
-Guntur, Andhra Pradesh, India
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend & UI** | ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white) ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-0F172A?style=for-the-badge&logo=tailwind-css&logoColor=38BDF8) ![Radix UI](https://img.shields.io/badge/Radix_UI-161618?style=for-the-badge&logo=radixui&logoColor=white) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=for-the-badge&logo=shadcnui&logoColor=white) ![SWR](https://img.shields.io/badge/SWR-000000?style=for-the-badge&logo=vercel&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts-22B5BF?style=for-the-badge&logo=chartdotjs&logoColor=white) |
+| **3D, Motion & Media** | ![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white) ![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white) ![WebGL](https://img.shields.io/badge/WebGL_Shaders-990000?style=for-the-badge&logo=webgl&logoColor=white) ![Lucide](https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge&logo=lucide&logoColor=white) |
+| **Backend & Database** | ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=black) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) |
+| **Auth & Security** | ![JWT](https://img.shields.io/badge/JWT_(jose)-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white) ![bcrypt](https://img.shields.io/badge/bcryptjs-1E293B?style=for-the-badge&logo=letsencrypt&logoColor=white) |
+| **Notifications** | ![Telegram](https://img.shields.io/badge/Telegram_Bot_API-26A5E4?style=for-the-badge&logo=telegram&logoColor=white) ![Nodemailer](https://img.shields.io/badge/Nodemailer_SMTP-EA4335?style=for-the-badge&logo=gmail&logoColor=white) |
+| **Hosting & SEO** | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white) ![SEO](https://img.shields.io/badge/JSON--LD_%26_Sitemap-4285F4?style=for-the-badge&logo=google&logoColor=white) |
 
 </div>
+
+
+---
+
+## Founder & Contact
+
+**Karumanchi Rishi Chowdary**  
+*Founder & Lead Developer — Project Immortal*
+
+- **Website:** [project-immortal.vercel.app](https://project-immortal.vercel.app)
+- **Portfolio:** [rishi-chowdary.vercel.app](https://rishi-chowdary.vercel.app)
+- **GitHub:** [@Immortal4728](https://github.com/Immortal4728)
+- **Email:** [rishichowdary2099@gmail.com](mailto:rishichowdary2099@gmail.com)
+- **Phone / WhatsApp:** [+91 8328465473](https://wa.me/918328465473)
+- **Location:** Guntur, Andhra Pradesh, India
+
+---
+
+<p align="center">
+  © 2026 <strong>Project Immortal</strong> — All Rights Reserved.
+</p>

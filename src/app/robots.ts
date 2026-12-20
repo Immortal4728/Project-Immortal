@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/about",
-          "/projects",
+          "/our-works",
+          "/client-works",
           "/why-us",
           "/start-project",
           "/student/login",

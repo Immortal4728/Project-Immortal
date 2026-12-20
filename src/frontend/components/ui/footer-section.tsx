@@ -92,7 +92,7 @@ export function Footer() {
     const isAboutPage = pathname === '/about';
 
     return (
-        <footer className={`relative w-full flex flex-col items-center justify-center border-t border-white/10 px-4 sm:px-6 py-10 md:py-12 lg:py-16 text-white ${isAboutPage ? 'bg-[#08090e]/85 backdrop-blur-md' : 'bg-[#06070c]/85 backdrop-blur-md'}`}>
+        <footer className={`relative z-10 w-full flex flex-col items-center justify-center border-t border-white/10 px-4 sm:px-6 py-10 md:py-12 lg:py-16 text-white ${isAboutPage ? 'bg-[#08090e]/90 backdrop-blur-md' : 'bg-[#06070c]/90 backdrop-blur-md'}`}>
 
             <div className="grid w-full max-w-6xl mx-auto gap-6 md:gap-8 xl:grid-cols-3 xl:gap-8">
 
@@ -171,24 +171,7 @@ type ViewAnimationProps = {
 
 function AnimatedContainer({
     className,
-    delay = 0.1,
     children,
 }: ViewAnimationProps) {
-    const shouldReduceMotion = useReducedMotion();
-
-    if (shouldReduceMotion) {
-        return <div className={className}>{children}</div>;
-    }
-
-    return (
-        <motion.div
-            initial={{ filter: 'blur(4px)', translateY: -8, opacity: 0 }}
-            whileInView={{ filter: 'blur(0px)', translateY: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay, duration: 0.8 }}
-            className={className}
-        >
-            {children}
-        </motion.div>
-    );
+    return <div className={className}>{children}</div>;
 }

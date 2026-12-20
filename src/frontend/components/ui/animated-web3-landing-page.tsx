@@ -167,10 +167,20 @@ export function Web3HeroAnimated() {
 
                         <MagneticButton className="w-full sm:w-auto">
                             <Link
-                                href="/projects"
+                                href="/our-works"
                                 className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full sm:rounded-[2rem] border border-white/15 bg-white/[0.04] px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5 whitespace-nowrap"
                             >
-                                <span>View Architecture</span>
+                                <span>Our Works</span>
+                                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                            </Link>
+                        </MagneticButton>
+
+                        <MagneticButton className="w-full sm:w-auto">
+                            <Link
+                                href="/client-works"
+                                className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full sm:rounded-[2rem] border border-white/15 bg-white/[0.04] px-5 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white hover:bg-white/[0.09] hover:border-white/30 backdrop-blur-xl active:scale-95 transition-all duration-300 shadow-xl shadow-transparent hover:shadow-white/5 whitespace-nowrap"
+                            >
+                                <span>Client Works</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                             </Link>
                         </MagneticButton>

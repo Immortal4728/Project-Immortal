@@ -77,8 +77,8 @@ export default function Home() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base sm:text-xl font-bold text-white mb-0.5 sm:mb-1">Email</h3>
-                  <a href="mailto:conan47289@gmail.com" className="text-sm sm:text-lg text-zinc-400 font-[family-name:var(--font-body)] hover:text-white transition-colors break-all sm:break-normal">
-                    conan47289@gmail.com
+                  <a href="mailto:rishichowdary2099@gmail.com" className="text-sm sm:text-lg text-zinc-400 font-[family-name:var(--font-body)] hover:text-white transition-colors break-all sm:break-normal">
+                    rishichowdary2099@gmail.com
                   </a>
                 </div>
               </motion.div>

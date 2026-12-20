@@ -44,6 +44,11 @@ export const metadata: Metadata = {
   authors: [{ name: FOUNDER_NAME, url: FOUNDER_PORTFOLIO }],
   creator: FOUNDER_NAME,
   publisher: "Project Immortal",
+  icons: {
+    icon: "/company-logo.png",
+    shortcut: "/company-logo.png",
+    apple: "/company-logo.png",
+  },
   openGraph: {
     type: "website",
     url: SITE_URL,
