@@ -30,8 +30,7 @@
 **Project Immortal** bridges the gap between concepts and production software. Every engagement includes custom architecture, a dedicated live tracking portal, academic and engineering documentation packages, and complete source ownership via direct GitHub repository transfer.
 
 <p align="center">
-  <img src="public/banners/banner-wave.jpg" alt="Project Immortal Banner" width="49%" />
-  <img src="public/banners/banner-orbit.jpg" alt="Project Immortal Orbit Banner" width="49%" />
+  <img src="public/banners/banner-wave.jpg" alt="Project Immortal Banner" width="100%" />
 </p>
 
 ---
