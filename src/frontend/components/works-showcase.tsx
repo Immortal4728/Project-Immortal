@@ -24,6 +24,7 @@ export interface NotableProject {
     githubUrl?: string;
     dev?: string;
     devGithub?: string;
+    devProfileUrl?: string;
 }
 
 export const ourWorks: NotableProject[] = [
@@ -38,6 +39,7 @@ export const ourWorks: NotableProject[] = [
         liveUrl: "https://github.com/Immortal4728/ECLIPSE",
         dev: "K.Rishi Chowdary",
         devGithub: "Immortal4728",
+        devProfileUrl: "/about",
     },
     {
         index: "02",
@@ -50,6 +52,7 @@ export const ourWorks: NotableProject[] = [
         liveUrl: "https://cvfoliox.in/",
         dev: "Bharath Thommandru",
         devGithub: "bharath-dev8668",
+        devProfileUrl: "/team/bharath",
     },
     {
         index: "03",
@@ -62,6 +65,7 @@ export const ourWorks: NotableProject[] = [
         liveUrl: "https://hush-chatrooms.vercel.app/",
         dev: "K.Rishi Chowdary",
         devGithub: "Immortal4728",
+        devProfileUrl: "/about",
     },
     {
         index: "04",
@@ -74,6 +78,7 @@ export const ourWorks: NotableProject[] = [
         liveUrl: "https://jntuk-student-library.vercel.app/",
         dev: "K.Rishi Chowdary",
         devGithub: "Immortal4728",
+        devProfileUrl: "/about",
     },
     {
         index: "05",
@@ -86,6 +91,7 @@ export const ourWorks: NotableProject[] = [
         liveUrl: "https://jntuk-smartcalc.vercel.app/",
         dev: "Bharath Thommandru",
         devGithub: "bharath-dev8668",
+        devProfileUrl: "/team/bharath",
     },
 ];
 
@@ -212,6 +218,7 @@ interface WorksShowcaseProps {
     subtitle: string;
     eyebrow: string;
     projects: NotableProject[];
+    showTeam?: boolean;
 }
 
 export function WorksShowcase({
@@ -220,6 +227,7 @@ export function WorksShowcase({
     subtitle,
     eyebrow,
     projects,
+    showTeam = false,
 }: WorksShowcaseProps) {
     return (
         <div className="bg-transparent text-white min-h-screen pt-24 sm:pt-28 pb-16 sm:pb-24 px-4 md:px-8 font-sans relative overflow-hidden selection:bg-indigo-400 selection:text-black">
@@ -316,15 +324,36 @@ export function WorksShowcase({
 
                                         {project.dev && (
                                             <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                                                <span className="text-zinc-400">
-                                                    Dev: <span className="text-zinc-200 font-medium">{project.dev}</span>
-                                                </span>
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    {project.devGithub && (
+                                                        <img
+                                                            src={`https://github.com/${project.devGithub}.png?size=64`}
+                                                            alt={project.dev}
+                                                            width={22}
+                                                            height={22}
+                                                            className="w-[22px] h-[22px] rounded-full object-cover border border-white/15 shrink-0"
+                                                        />
+                                                    )}
+                                                    <span className="text-zinc-400 truncate">
+                                                        Dev:{" "}
+                                                        {project.devProfileUrl ? (
+                                                            <Link
+                                                                href={project.devProfileUrl}
+                                                                className="text-zinc-200 hover:text-indigo-300 font-medium underline underline-offset-4 decoration-white/20 hover:decoration-indigo-300 transition-colors"
+                                                            >
+                                                                {project.dev}
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="text-zinc-200 font-medium">{project.dev}</span>
+                                                        )}
+                                                    </span>
+                                                </div>
                                                 {project.devGithub && (
                                                     <a
                                                         href={`https://github.com/${project.devGithub}`}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="font-mono text-indigo-300 hover:text-indigo-200 transition-colors"
+                                                        className="font-mono text-indigo-300 hover:text-indigo-200 transition-colors shrink-0"
                                                     >
                                                         @{project.devGithub}
                                                     </a>
@@ -363,6 +392,66 @@ export function WorksShowcase({
                         ))}
                     </div>
                 </div>
+
+                {/* Sample Option 2: Compact Our Team Section */}
+                {showTeam && (
+                    <section className="mt-16 pt-10 border-t border-white/10">
+                        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 block mb-5">
+                            OUR TEAM
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                            <Link
+                                href="/about"
+                                className="group rounded-xl border border-white/10 bg-[#08090e]/85 hover:border-indigo-400/40 backdrop-blur-md p-5 flex items-center justify-between gap-4 transition-colors"
+                            >
+                                <div className="flex items-center gap-4 min-w-0">
+                                    <img
+                                        src="/rishi.jpg"
+                                        alt="K.Rishi Chowdary"
+                                        width={56}
+                                        height={56}
+                                        className="w-14 h-14 rounded-full object-cover object-top border border-white/15 shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                        <h3 className="text-base font-bold text-white truncate group-hover:text-indigo-200 transition-colors">
+                                            K.Rishi Chowdary
+                                        </h3>
+                                        <p className="text-xs text-zinc-400">Founder &amp; Lead Developer</p>
+                                        <span className="text-[11px] font-mono text-indigo-300">
+                                            @Immortal4728
+                                        </span>
+                                    </div>
+                                </div>
+                                <ArrowUpRight className="w-4 h-4 text-zinc-500 group-hover:text-indigo-300 transition-colors shrink-0" />
+                            </Link>
+
+                            <Link
+                                href="/team/bharath"
+                                className="group rounded-xl border border-white/10 bg-[#08090e]/85 hover:border-indigo-400/40 backdrop-blur-md p-5 flex items-center justify-between gap-4 transition-colors"
+                            >
+                                <div className="flex items-center gap-4 min-w-0">
+                                    <img
+                                        src="https://github.com/bharath-dev8668.png?size=160"
+                                        alt="Bharath Thommandru"
+                                        width={56}
+                                        height={56}
+                                        className="w-14 h-14 rounded-full object-cover border border-white/15 shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                        <h3 className="text-base font-bold text-white truncate group-hover:text-indigo-200 transition-colors">
+                                            Bharath Thommandru
+                                        </h3>
+                                        <p className="text-xs text-zinc-400">AI &amp; Automation Engineer</p>
+                                        <span className="text-[11px] font-mono text-indigo-300">
+                                            @bharath-dev8668
+                                        </span>
+                                    </div>
+                                </div>
+                                <ArrowUpRight className="w-4 h-4 text-zinc-500 group-hover:text-indigo-300 transition-colors shrink-0" />
+                            </Link>
+                        </div>
+                    </section>
+                )}
             </div>
         </div>
     );

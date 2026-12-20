@@ -48,7 +48,8 @@ export default function Navbar() {
         { name: "Home", href: "/#home" },
         { name: "About", href: "/about" },
         { name: "Why Us", href: "/why-us" },
-        { name: "Contact", href: "/#contact" }
+        { name: "Contact", href: "/#contact" },
+        { name: "Teams", href: "/team" },
     ];
 
     return (
