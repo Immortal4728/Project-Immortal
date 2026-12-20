@@ -248,8 +248,11 @@ export default function StartProjectPage() {
                                             <input
                                                 id="phone"
                                                 type="tel"
+                                                inputMode="numeric"
+                                                pattern="[0-9]{10}"
+                                                maxLength={10}
                                                 value={phone}
-                                                onChange={(e) => setPhone(e.target.value)}
+                                                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                                                 className={inputClass}
                                                 placeholder="+91 9876X XXXXX"
                                             />
