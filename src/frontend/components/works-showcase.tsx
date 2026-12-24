@@ -129,6 +129,26 @@ export const clientWorks: NotableProject[] = [
     },
     {
         index: "04",
+        title: "Dr. Kuppani Sathish Portfolio",
+        category: "ACADEMIC PORTFOLIO",
+        description:
+            "Editorial academic portfolio for Dr. Kuppani Sathish, Professor & Head of CSE at Tirumala Engineering College, showcasing 20+ years of teaching, 40+ scholarly papers, 9+ patents, and monographs.",
+        tech: ["NEXT.JS", "REACT", "TAILWINDCSS", "PORTFOLIO"],
+        image: "/projects/kuppani-sathish.jpg",
+        liveUrl: "https://drkuppani-sathish.vercel.app/",
+    },
+    {
+        index: "05",
+        title: "Dr. Koppula China Busi Portfolio",
+        category: "ACADEMIC PORTFOLIO",
+        description:
+            "Personal academic portfolio for Dr. Koppula China Busi, Professor of Computer Science & Engineering, showcasing research, publications, education, and teaching experience.",
+        tech: ["NEXT.JS", "REACT", "TAILWINDCSS", "PORTFOLIO"],
+        image: "/projects/kcb-portfolio.jpg",
+        liveUrl: "https://kcb-portifolio.vercel.app/",
+    },
+    {
+        index: "06",
         title: "KORDEX AI",
         category: "AI CODING ASSISTANT",
         description:
@@ -138,7 +158,7 @@ export const clientWorks: NotableProject[] = [
         liveUrl: "https://kordex-ai.vercel.app/",
     },
     {
-        index: "05",
+        index: "07",
         title: "AnimeOn",
         category: "MEDIA & STREAMING UI",
         description:
@@ -149,7 +169,7 @@ export const clientWorks: NotableProject[] = [
         githubUrl: "https://github.com/Immortal4728/AnimeOn",
     },
     {
-        index: "06",
+        index: "08",
         title: "AtlasKV",
         category: "DISTRIBUTED KEY-VALUE STORE",
         description:
@@ -160,7 +180,7 @@ export const clientWorks: NotableProject[] = [
         githubUrl: "https://github.com/Immortal4728/AtlasKV",
     },
     {
-        index: "07",
+        index: "09",
         title: "FarmLink Supply Chain",
         category: "B2B AGRI-TECH PLATFORM",
         description:
@@ -171,7 +191,7 @@ export const clientWorks: NotableProject[] = [
         githubUrl: "https://github.com/Immortal4728/farmlink-portfolio",
     },
     {
-        index: "08",
+        index: "10",
         title: "DSA Sheet by Conan",
         category: "ALGORITHMS & SDE-1 PREP",
         description:
@@ -181,17 +201,7 @@ export const clientWorks: NotableProject[] = [
         githubUrl: "https://github.com/Immortal4728/DSA-Sheet-by-conan",
     },
     {
-        index: "09",
-        title: "Dr. Koppula China Busi Portfolio",
-        category: "ACADEMIC PORTFOLIO",
-        description:
-            "Personal academic portfolio for Dr. Koppula China Busi, Professor of Computer Science & Engineering, showcasing research, publications, education, and teaching experience.",
-        tech: ["NEXT.JS", "REACT", "TAILWINDCSS", "PORTFOLIO"],
-        image: "/projects/kcb-portfolio.jpg",
-        liveUrl: "https://kcb-portifolio.vercel.app/",
-    },
-    {
-        index: "10",
+        index: "11",
         title: "Noir Café",
         category: "PREMIUM CAFÉ WEBSITE",
         description:
@@ -201,7 +211,7 @@ export const clientWorks: NotableProject[] = [
         liveUrl: "https://bharath-premium-cafe.netlify.app/",
     },
     {
-        index: "11",
+        index: "12",
         title: "Portfolio Site (GH Pages)",
         category: "WEB PORTFOLIO",
         description:
